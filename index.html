@@ -507,7 +507,7 @@ var SERVICE_FILTERS = [
 /* ---------- Estado ---------- */
 var state = {
   selected: null, data: null, loading: false, error: false,
-  serviceFilter: null, openSections: {}, openBodies: {}, recents: []
+  serviceFilter: null, openSections: {}, openBodies: {}, recents: [], nearby: null, nearbyFor: null
 };
 var inputEl = document.getElementById("sistema");
 var sugEl = document.getElementById("suggestions");
@@ -749,6 +749,52 @@ function stationSection(key, title, fullList, emptyMsg) {
     inner);
 }
 
+
+/* Sistemas cercanos: esfera EDSM de 30 al, con recuento de estaciones. */
+function fetchNearby(name) {
+  if (state.nearbyFor === name) return;
+  state.nearbyFor = name; state.nearby = null;
+  edsm("/api-v1/sphere-systems?systemName=" + encodeURIComponent(name) +
+       "&radius=30&showInformation=1&showPrimaryStar=1").then(function (list) {
+    if (state.nearbyFor !== name) return;
+    var arr = (Array.isArray(list) ? list : [])
+      .filter(function (x) { return x.name && x.name.toLowerCase() !== name.toLowerCase(); })
+      .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 15);
+    state.nearby = arr; render();
+    arr.slice(0, 10).forEach(function (x) {
+      edsm("/api-system-v1/stations?systemName=" + encodeURIComponent(x.name)).then(function (d) {
+        var st = (d && d.stations) || [];
+        x._orb = st.filter(function (y) { return ORBITAL[y.type]; }).length;
+        x._set = st.filter(function (y) { return !ORBITAL[y.type] && !PLANETARY[y.type] && y.type !== "Fleet Carrier"; }).length;
+        x._port = st.filter(function (y) { return PLANETARY[y.type]; }).length;
+        if (state.nearbyFor === name && state.openSections.cercanos) render();
+      }).catch(function () {});
+    });
+  }).catch(function () { if (state.nearbyFor === name) { state.nearby = []; render(); } });
+}
+function nearbyHtml(data) {
+  fetchNearby(data.name);
+  var list = state.nearby;
+  var inner;
+  if (list === null) inner = '<p class="sec-empty">Consultando sistemas cercanos…</p>';
+  else if (!list.length) inner = '<p class="sec-empty">Sin sistemas conocidos a menos de 30 al.</p>';
+  else inner = '<div class="cards">' + list.map(function (x) {
+    var info = x.information || {}, star = x.primaryStar || {};
+    var meta = [fmt(x.distance, 1) + " al"];
+    if (star.type) meta.push(tr(star.type) + (star.isScoopable ? " · combustible sí" : " · combustible no"));
+    if (x.bodyCount) meta.push(x.bodyCount + " cuerpos");
+    if (info.population) meta.push("Población " + nf0.format(info.population));
+    if (info.allegiance) meta.push(tr(info.allegiance));
+    var counts = x._orb === undefined ? "Estaciones: consultando…"
+      : "Orbitales " + x._orb + " · Asentam. " + x._set + " · Puertos " + x._port;
+    return '<div class="card hud-sm"><button type="button" class="card-head" data-act="recent" data-name="' +
+      esc(x.name) + '"><span class="card-title">' + esc(x.name) + '</span>' +
+      '<span class="mono dim">' + fmt(x.distance, 1) + ' al</span></button>' +
+      '<p class="dim">' + esc(meta.join(" · ")) + '</p><p class="dim">' + esc(counts) + "</p></div>";
+  }).join("") + "</div>";
+  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 30 al" : "…", false, null, inner);
+}
+
 function render() {
   renderRecents();
   var data = state.data;
@@ -805,6 +851,7 @@ function render() {
   };
 
   var html = "";
+  html += nearbyHtml(data);
   html += '<div class="sys-head"><h1>' + esc(data.name) + "</h1>" +
     '<button type="button" class="btn-ghost hud-sm" data-act="refresh"' + (state.loading ? " disabled" : "") + ">" +
     (state.loading ? "Actualizando…" : "↻ Actualizar") + "</button></div>";
