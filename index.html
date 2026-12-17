@@ -788,7 +788,7 @@ function nearbyHtml(data) {
     var counts = x._orb === undefined ? "Estaciones: consultando…"
       : "Orbitales " + x._orb + " · Asentam. " + x._set + " · Puertos " + x._port;
     return '<div class="card hud-sm"><button type="button" class="card-head" data-act="recent" data-name="' +
-      esc(x.name) + '"><span class="card-title">' + esc(x.name) + '</span>' +
+      esc(x.name) + '"><span class="card-title" style="color:#35c4e8">' + esc(x.name) + '</span>' +
       '<span class="mono dim">' + fmt(x.distance, 1) + ' al</span></button>' +
       '<p class="dim">' + esc(meta.join(" · ")) + '</p><p class="dim">' + esc(counts) + "</p></div>";
   }).join("") + "</div>";
