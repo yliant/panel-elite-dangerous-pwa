@@ -85,7 +85,7 @@
   .fuel.no .big{color:var(--bad)}
   .fuel p{margin:.5rem 0 0;font-size:.875rem;line-height:1.5}
   .fuel .dim{color:var(--dim)}
-  .summary{margin-top:1rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;text-align:center}
+  .summary{margin-top:1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;text-align:center}
   .summary div{border:1px solid var(--border);background:var(--surface);padding:.5rem .25rem}
   .summary b{display:block;font-size:1.25rem;color:var(--accent)}
   .summary span{display:block;font-size:.6875rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
@@ -809,7 +809,7 @@ function render() {
 
   /* Resumen: planetas, orbitales, asentamientos, puertos */
   html += '<div class="summary mono">' +
-    [[planets.length, "Planetas"], [data.orbitalStations.length, "Orbitales"],
+    [[stars.length, "Soles"], [planets.length, "Planetas"], [data.orbitalStations.length, "Orbitales"],
      [data.settlements.length, "Asentam."], [data.planetaryPorts.length, "Puertos"]]
     .map(function (pair) {
       return '<div class="hud-sm"><b>' + pair[0] + "</b><span>" + pair[1] + "</span></div>";
