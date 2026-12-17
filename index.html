@@ -113,6 +113,8 @@
   .sec-btn.hl{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
   .sec-btn.green{border-color:#2e7d4f;color:#3ddc84}
   .sec-btn.gold{border-color:#8a6d1f;color:#f5c542}
+  .sec-btn.cyan{border-color:#1f6f8a;color:var(--cyan)}
+  .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
   .exo.gold h3,.exo.gold th{color:#f5c542}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
   .exo h3{margin:1rem 0 .25rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.15em;color:#3ddc84}
@@ -966,6 +968,41 @@ function render() {
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
   html += collapsible("mineria", "Minería", "guía", false, null, minInner, "gold");
+
+  /* Comercio: guía fija, tras Minería */
+  var comInner = '<div class="exo cyan">' +
+    '<h3>Qué es</h3><p>Comprar barato en un sistema y vender caro en otro. El beneficio depende de la <b>economía</b> de cada estación, su estado (auge, guerra, hambruna…) y la distancia. Sube el rango de <b>Comerciante</b> con el beneficio acumulado.</p>' +
+    '<h3>Equipo y naves</h3><ul>' +
+    '<li>Bodega lo más grande posible y escudo; un recolector de combustible si la ruta es larga.</li>' +
+    '<li>Progresión clásica: Hauler → Cobra Mk III → Type-6 → <b>Python</b> (aterriza en puestos medianos) → Type-9 / <b>Imperial Cutter</b> para cargas enormes.</li>' +
+    '<li>Amplía el salto con ingeniería del FSD y el refuerzo de FSD guardián: menos saltos, más beneficio por hora.</li></ul>' +
+    '<h3>Cómo se hace</h3><ul>' +
+    '<li>Busca rutas en <b>Inara</b> (Comercio → Rutas) o EDDB: filtra por distancia, tamaño de plataforma y beneficio por tonelada.</li>' +
+    '<li>En el mapa galáctico, el filtro de <b>datos comerciales</b> muestra qué fluye entre sistemas que ya has visitado.</li>' +
+    '<li>Compra donde el producto sobra (oferta alta, precio bajo) y vende donde falta (demanda alta). Revisa la demanda: si llevas más de lo que piden, el precio cae.</li>' +
+    '<li>Las rutas de ida y vuelta con carga en ambos sentidos rinden más que volver vacío.</li></ul>' +
+    '<h3>Qué vende cada economía</h3><table><tr><th>Economía</th><th>Vende barato</th><th>Compra caro</th></tr>' +
+    '<tr><td>Extracción</td><td>Minerales y metales</td><td>Maquinaria, alimentos</td></tr>' +
+    '<tr><td>Refinería</td><td>Metales refinados</td><td>Minerales</td></tr>' +
+    '<tr><td>Industrial</td><td>Maquinaria, polímeros</td><td>Metales</td></tr>' +
+    '<tr><td>Alta tecnología</td><td>Electrónica, medicamentos</td><td>Metales, maquinaria</td></tr>' +
+    '<tr><td>Agrícola</td><td>Alimentos</td><td>Maquinaria agrícola, fertilizantes</td></tr>' +
+    '<tr><td>Turismo</td><td>—</td><td>Alimentos, artículos de lujo</td></tr>' +
+    '<tr><td>Militar</td><td>Armas</td><td>Alimentos, medicamentos</td></tr>' +
+    '<tr><td>Terraformación</td><td>—</td><td>Maquinaria, alimentos, agua</td></tr></table>' +
+    '<h3>Estados que disparan precios</h3><ul>' +
+    '<li><b>Auge (Boom):</b> demanda alta, buenos precios de venta.</li>' +
+    '<li><b>Hambruna / brote de enfermedad:</b> alimentos y medicamentos se pagan muy caros.</li>' +
+    '<li><b>Guerra / guerra civil:</b> armas y armaduras con demanda alta.</li>' +
+    '<li><b>Expansión:</b> maquinaria y tecnología con buena demanda.</li></ul>' +
+    '<h3>Consejos</h3><ul>' +
+    '<li>Evita sistemas en anarquía o con piratas si llevas carga valiosa; en modo Solo o grupo privado nadie te interdicta.</li>' +
+    '<li>Si te interdictan, somete (acelerador a cero) y salta a otro sistema: escapar de la interdicción alarga el enfriamiento del FSD.</li>' +
+    '<li>Las mercancías ilegales pagan más, pero arriesgas multas y que te escaneen al atracar: entra rápido o en silencio.</li>' +
+    '<li>Las misiones de entrega y de minería suelen pagar mejor que el comercio libre al principio.</li>' +
+    '<li>Con portaflotas puedes comprar barato en masa y vender donde paguen más, sin prisa.</li></ul>' +
+    '<h3>Rangos de comerciante</h3><p>Pedlar → Mostly Penniless → Dealer → Merchant → Broker → Entrepreneur → Tycoon → <b>Elite</b>. Cuenta el beneficio total acumulado comerciando.</p></div>';
+  html += collapsible("comercio", "Comercio", "guía", false, null, comInner, "cyan");
 
   contentEl.innerHTML = html;
 }
