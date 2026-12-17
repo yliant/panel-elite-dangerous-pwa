@@ -1414,21 +1414,38 @@ render();
   });
 })();
 
-/* Community Goal actual: lee cg.json del propio alojamiento (sin caché). */
+/* Community Goal actual: API oficial de Frontier, en vivo al abrir la app. */
 (function () {
   var box = document.getElementById("cg-box");
   if (!box) return;
-  fetch("cg.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
-    var html = '<p class="lbl">Community Goal</p>';
-    (d.objetivos || []).forEach(function (o) {
-      html += "<h2>" + esc(o.titulo) + "</h2>" +
-        '<p class="meta mono">' + esc(o.sistema) + (o.estacion ? " · " + esc(o.estacion) : "") +
-        (o.fin ? " · Termina " + esc(o.fin) : "") + "</p>" +
-        "<p>" + esc(o.descripcion) + "</p>";
+  box.innerHTML = '<p class="lbl">Community Goal</p><p>Consultando…</p>';
+  fetch("https://api.orerve.net/2.0/website/initiatives/list?lang=es", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var list = d.activeInitiatives || [];
+      var html = '<p class="lbl">Community Goal</p>';
+      if (!list.length) {
+        html += "<p>Sin Community Goal activa ahora mismo. En cuanto haya una nueva, aparecerá aquí.</p>";
+      }
+      list.forEach(function (o) {
+        var fin = o.expiry ? new Date(o.expiry) : null;
+        html += "<h2>" + esc(o.title || "") + "</h2>" +
+          '<p class="meta mono">' + esc(o.starsystem_name || "") +
+          (o.market_name ? " · " + esc(o.market_name) : "") +
+          (fin ? " · Termina " + fin.toLocaleDateString("es-ES") : "") + "</p>";
+        if (o.objective) html += "<p>" + esc(o.objective) + "</p>";
+        if (o.target_commodity_list && o.target_commodity_list.length)
+          html += "<p>Entregar: " + esc(o.target_commodity_list.join(", ")) + "</p>";
+        if (o.qty && o.target_qty)
+          html += '<p class="meta mono">Progreso: ' + esc(String(o.qty)) + " / " + esc(String(o.target_qty)) + "</p>";
+        if (o.bulletin)
+          html += "<details><summary>Ver detalles</summary><p>" + esc(o.bulletin).replace(/\n/g, "<br>") + "</p></details>";
+      });
+      box.innerHTML = html;
+    })
+    .catch(function () {
+      box.innerHTML = '<p class="lbl">Community Goal</p><p>No se ha podido consultar ahora.</p>';
     });
-    if (d.nota) html += "<p>" + esc(d.nota) + "</p>";
-    box.innerHTML = html;
-  }).catch(function () { box.style.display = "none"; });
 })();
 </script>
 </body>
