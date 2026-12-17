@@ -1,0 +1,20 @@
+{
+  "background_color": "#0a0603",
+  "description": "Buscador de sistemas de Elite Dangerous: combustible, planetas, estaciones orbitales, asentamientos y puertos planetarios con sus servicios (datos de EDSM).",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "lang": "es",
+  "name": "Panel de Elite Dangerous",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Panel ED",
+  "start_url": "./",
+  "theme_color": "#0a0603"
+}
