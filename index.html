@@ -164,6 +164,11 @@
   .pairs .v{margin:.25rem 0 0;font-size:.875rem;line-height:1.6}
   .detail .plain{margin:0;font-size:.875rem;line-height:1.6}
   .detail .foot{margin:.75rem 0 0;font-size:.75rem;line-height:1.5;color:var(--dim)}
+  .cg{margin:1rem 0;border:1px solid var(--accent);background:var(--surface);padding:.75rem}
+  .cg .lbl{margin:0;font-size:.75rem;text-transform:uppercase;letter-spacing:.15em;color:var(--accent);font-weight:700}
+  .cg h2{margin:.35rem 0 .25rem;font-size:1.0625rem}
+  .cg p{margin:.25rem 0;font-size:.9375rem;line-height:1.5}
+  .cg .meta{font-size:.8125rem;color:var(--dim)}
   footer{margin-top:2.5rem;text-align:center;font-size:.75rem;color:var(--dim);line-height:1.6}
   footer a{color:var(--cyan)}
 </style>
@@ -194,6 +199,8 @@
       <p class="mono" id="zip-status" role="status"></p>
     </div>
   </div>
+
+  <section class="cg hud-sm" id="cg-box" aria-label="Community Goal actual"></section>
 
   <form class="search" id="search-form">
     <label for="sistema" class="hidden">Nombre del sistema</label>
@@ -1405,6 +1412,23 @@ render();
       zipStatus.textContent = "No se ha podido preparar el paquete. Inténtalo de nuevo.";
     });
   });
+})();
+
+/* Community Goal actual: lee cg.json del propio alojamiento (sin caché). */
+(function () {
+  var box = document.getElementById("cg-box");
+  if (!box) return;
+  fetch("cg.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    var html = '<p class="lbl">Community Goal</p>';
+    (d.objetivos || []).forEach(function (o) {
+      html += "<h2>" + esc(o.titulo) + "</h2>" +
+        '<p class="meta mono">' + esc(o.sistema) + (o.estacion ? " · " + esc(o.estacion) : "") +
+        (o.fin ? " · Termina " + esc(o.fin) : "") + "</p>" +
+        "<p>" + esc(o.descripcion) + "</p>";
+    });
+    if (d.nota) html += "<p>" + esc(d.nota) + "</p>";
+    box.innerHTML = html;
+  }).catch(function () { box.style.display = "none"; });
 })();
 </script>
 </body>
