@@ -761,7 +761,7 @@ function fetchNearby(name) {
       .filter(function (x) { return x.name && x.name.toLowerCase() !== name.toLowerCase(); })
       .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 15);
     state.nearby = arr; render();
-    arr.slice(0, 10).forEach(function (x) {
+    arr.forEach(function (x) {
       edsm("/api-system-v1/stations?systemName=" + encodeURIComponent(x.name)).then(function (d) {
         var st = (d && d.stations) || [];
         x._orb = st.filter(function (y) { return ORBITAL[y.type]; }).length;
