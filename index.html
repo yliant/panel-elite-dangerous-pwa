@@ -112,6 +112,8 @@
     font-size:1.125rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
   .sec-btn.hl{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
   .sec-btn.green{border-color:#2e7d4f;color:#3ddc84}
+  .sec-btn.gold{border-color:#8a6d1f;color:#f5c542}
+  .exo.gold h3,.exo.gold th{color:#f5c542}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
   .exo h3{margin:1rem 0 .25rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.15em;color:#3ddc84}
   .exo h3:first-child{margin-top:0}
@@ -932,6 +934,38 @@ function render() {
     '<h3>Rangos</h3><p>Directionless → Mostly Directionless (1,5 M) → Compiler (5,3 M) → Collector (12,8 M) → Cataloguer (32 M) → Taxonomist (65 M) → Ecologist (125,7 M) → Geneticist (216 M) → <b>Elite (432 M)</b>, y de ahí Elite I a V.</p>' +
     '</div>';
   html += collapsible("exobiologia", "Exobiología", "guía", false, null, exoInner, "green");
+
+  /* Minería: guía fija, tras Exobiología */
+  var minInner = '<div class="exo gold">' +
+    '<h3>Qué es</h3><p>Extraer minerales de asteroides en anillos planetarios y venderlos. Hay cuatro formas: <b>láser</b> (superficie), <b>abrasión</b> (depósitos superficiales), <b>misiles de desplazamiento</b> (depósitos subterráneos) y <b>cargas sísmicas</b> (núcleo del asteroide).</p>' +
+    '<h3>Equipo</h3><ul>' +
+    '<li>Láseres de minería (clase 2 rinden mucho más) y refinería con tolvas suficientes.</li>' +
+    '<li>Controladores de drones <b>prospector</b> (analiza el asteroide y aumenta el rendimiento) y <b>recolector</b> (varios activos a la vez).</li>' +
+    '<li><b>Analizador de onda de pulso</b> para núcleo y subterránea; <b>escáner de superficie detallada</b> para ver los puntos calientes (hotspots) del anillo.</li>' +
+    '<li>Para núcleo: lanzador de cargas sísmicas y bláster de abrasión. Para subterránea: misil de desplazamiento subsuperficial.</li>' +
+    '<li>Bodega grande y drones de sobra: llena buena parte de la bodega con drones antes de salir.</li></ul>' +
+    '<h3>Naves</h3><p>Empieza con Cobra Mk III o Asp Explorer; la <b>Python</b> es la minera todoterreno clásica y la <b>Imperial Cutter</b> la de mayor bodega. Escudo siempre: los piratas aparecen al entrar en el anillo.</p>' +
+    '<h3>Cómo se hace</h3><ul>' +
+    '<li>Elige un anillo con <b>punto caliente</b> del mineral que buscas: mapea el anillo con el escáner de superficie y entra en la zona marcada, lejos del centro si quieres evitar piratas.</li>' +
+    '<li><b>Láser:</b> dispara un prospector, si el porcentaje merece la pena, láser hasta agotar el asteroide y drones a recoger. La refinería convierte los fragmentos en toneladas.</li>' +
+    '<li><b>Núcleo:</b> con el analizador de pulso busca asteroides brillantes con forma de palomita (hielo) o patata (roca) y grietas visibles. Coloca cargas sísmicas en las grietas hasta la zona azul óptima y detona desde lejos; luego bláster de abrasión en los depósitos que queden.</li>' +
+    '<li><b>Subterránea:</b> misil al depósito, mantén el marcador en la zona azul del minijuego y suelta en el momento justo.</li>' +
+    '<li>Descarta en la refinería los minerales baratos para no llenar la bodega de morralla.</li></ul>' +
+    '<h3>Qué minar y dónde</h3><table><tr><th>Mineral</th><th>Tipo</th><th>Anillo</th></tr>' +
+    '<tr><td>Platino</td><td>Láser</td><td>Metálico</td></tr>' +
+    '<tr><td>Painita</td><td>Láser / núcleo</td><td>Metálico</td></tr>' +
+    '<tr><td>Osmio</td><td>Láser</td><td>Metálico</td></tr>' +
+    '<tr><td>Ópalos del vacío</td><td>Núcleo</td><td>Helado</td></tr>' +
+    '<tr><td>Diamantes de baja temperatura</td><td>Núcleo / láser</td><td>Helado</td></tr>' +
+    '<tr><td>Musgravita · Monazita · Alejandrita · Benitoíta · Serendibita · Rodplumsita · Grandiderita</td><td>Núcleo</td><td>Rocoso</td></tr>' +
+    '<tr><td>Tritio (combustible de portaflotas)</td><td>Láser / subterránea / núcleo</td><td>Helado</td></tr></table>' +
+    '<p>Los precios cambian cada día: antes de vender, compara estaciones en Inara. Suelen pagar mejor las economías de alta tecnología e industriales en auge, y el precio cae si llevas mucha cantidad del mismo mineral.</p>' +
+    '<h3>Consejos</h3><ul>' +
+    '<li>Anillos <b>prístinos</b> rinden más que los agotados; busca sistemas con reservas prístinas.</li>' +
+    '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
+    '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
+    '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
+  html += collapsible("mineria", "Minería", "guía", false, null, minInner, "gold");
 
   contentEl.innerHTML = html;
 }
