@@ -111,6 +111,17 @@
     border:1px solid var(--border);background:var(--surface);padding:.75rem;text-align:left;
     font-size:1.125rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
   .sec-btn.hl{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+  .sec-btn.green{border-color:#2e7d4f;color:#3ddc84}
+  .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
+  .exo h3{margin:1rem 0 .25rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.15em;color:#3ddc84}
+  .exo h3:first-child{margin-top:0}
+  .exo p{margin:.25rem 0}
+  .exo ul{margin:.25rem 0;padding-left:1.1rem}
+  .exo li{margin:.2rem 0}
+  .exo table{width:100%;border-collapse:collapse;font-size:.8125rem;margin:.5rem 0}
+  .exo td,.exo th{border-bottom:1px solid var(--border);padding:.3rem .25rem;text-align:left;vertical-align:top}
+  .exo th{color:#3ddc84;text-transform:uppercase;font-size:.6875rem;letter-spacing:.08em}
+  .exo a{color:var(--cyan)}
   .sec-btn .title{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
   .sec-btn .count{font-size:.875rem;font-weight:400;color:var(--dim)}
   .sec-btn .badge{padding:.15rem .5rem;font-size:.75rem;font-weight:700;text-transform:none;letter-spacing:0;
@@ -686,10 +697,10 @@ function stationCard(station, highlightLabel) {
     "</article>";
 }
 
-function collapsible(key, title, count, highlight, badge, inner) {
+function collapsible(key, title, count, highlight, badge, inner, cls) {
   var open = !!state.openSections[key];
   return '<section class="collapsible"><h2>' +
-    '<button type="button" class="sec-btn hud-sm' + (highlight ? " hl" : "") + '" data-act="section" data-key="' + key + '"' +
+    '<button type="button" class="sec-btn hud-sm' + (highlight ? " hl" : "") + (cls ? " " + cls : "") + '" data-act="section" data-key="' + key + '"' +
     ' aria-expanded="' + open + '" aria-controls="seccion-' + key + '">' +
     '<span class="title">' + esc(title) + ' <span class="count mono">(' + esc(count) + ")</span>" +
     (badge ? '<span class="badge hud-sm' + (highlight ? " hl" : "") + '">' + esc(badge) + "</span>" : "") +
@@ -878,6 +889,49 @@ function render() {
     state.serviceFilter ? "Ningún asentamiento con ese servicio." : "Sin asentamientos en este sistema.");
   html += stationSection("puertos", "Puertos planetarios", data.planetaryPorts,
     state.serviceFilter ? "Ningún puerto planetario con ese servicio." : "Sin puertos planetarios en este sistema.");
+
+  /* Exobiología: guía fija, tras Puertos planetarios */
+  var exoInner = '<div class="exo">' +
+    '<h3>Qué es</h3><p>Recoger muestras de formas de vida alienígenas a pie con el muestreador genético del traje <b>Artemis</b> y venderlas en <b>Vista Genomics</b>. Así subes el rango de Exobiólogo.</p>' +
+    '<h3>Equipo</h3><ul>' +
+    '<li>Traje <b>Artemis</b> (único con muestreador genético; se compra en Pioneer Supplies).</li>' +
+    '<li>Escáner de sistema (FSS) y <b>escáner de superficie detallada</b> (DSS), imprescindible para detectar biológicos.</li>' +
+    '<li>Nave pequeña y rápida para aterrizar en sitios estrechos: Imperial Courier, Dolphin o Diamondback Explorer. Escudo por si el aterrizaje sale mal.</li></ul>' +
+    '<h3>Cómo se hace</h3><ul>' +
+    '<li>Busca planetas aterrizables con atmósfera tenue y señales biológicas en el mapa del sistema.</li>' +
+    '<li>Mapea el planeta con el DSS: en modo Análisis, las zonas azules verdosas marcan dónde puede haber vida; el verdoso es mayor densidad.</li>' +
+    '<li>Aterriza en el lado iluminado, baja a pie y muestrea con el muestreador (tecla 5 por defecto).</li>' +
+    '<li>Hacen falta <b>3 muestras</b> de la misma especie, separadas la distancia mínima de cada género (ver tabla). Si están cerca, error de diversidad insuficiente.</li>' +
+    '<li>Vende en Vista Genomics. El <b>primer registro</b> de una especie en un planeta paga varias veces el valor base.</li></ul>' +
+    '<h3>Dónde buscar</h3><ul>' +
+    '<li>Lejos de sistemas habitados y en cuerpos sin «Primer paso»: ahí el primer registro paga más.</li>' +
+    '<li>Evita planetas a más de unos 4.000 segundos luz de la estrella: poca luz y cuesta ver las especies.</li>' +
+    '<li>Las especies se agrupan por sectores: si un sistema tiene buenos planetas, los vecinos suelen tener lo mismo.</li></ul>' +
+    '<h3>Dónde crece cada género</h3><table><tr><th>Género</th><th>Terreno</th><th>Dist. muestras</th></tr>' +
+    '<tr><td>Bacterium</td><td>Llanuras fuera de cráteres; manchas oscuras a ~200 m</td><td>500 m</td></tr>' +
+    '<tr><td>Cactoida</td><td>Colinas rocosas</td><td>300 m</td></tr>' +
+    '<tr><td>Concha</td><td>Terreno colinoso o rocoso</td><td>150 m</td></tr>' +
+    '<tr><td>Electricae</td><td>Llanuras (enanas blancas)</td><td>1.000 m</td></tr>' +
+    '<tr><td>Fonticulua</td><td>Zonas planas o rocosas; hongos gigantes</td><td>500 m</td></tr>' +
+    '<tr><td>Frutexa</td><td>Llanuras y junto a rocas; parecen arbustos</td><td>150 m</td></tr>' +
+    '<tr><td>Fumerola</td><td>Sobre rocas en zonas planas</td><td>100 m</td></tr>' +
+    '<tr><td>Fungoida</td><td>Laderas altas; visión nocturna ayuda</td><td>300 m</td></tr>' +
+    '<tr><td>Osseus</td><td>Zonas rocosas en grandes llanuras</td><td>800 m</td></tr>' +
+    '<tr><td>Tubus</td><td>Llanuras, a veces rocoso</td><td>800 m</td></tr>' +
+    '<tr><td>Tussock</td><td>Llanuras; hierbas pequeñas, vuela bajo</td><td>200 m</td></tr>' +
+    '<tr><td>Aleoida / Clypeus / Recepta</td><td>Atmósferas tenues de CO2 o amoníaco</td><td>150 m</td></tr>' +
+    '<tr><td>Stratum</td><td>Planetas de alto contenido metálico</td><td>500 m</td></tr></table>' +
+    '<h3>Las que más pagan</h3><table><tr><th>Especie</th><th>Valor base</th></tr>' +
+    '<tr><td>Fonticulua Fluctus</td><td>9.000.000 Cr</td></tr>' +
+    '<tr><td>Concha Biconcavis · Fonticulua Segmentatus · Stratum Tectonicas · Tussock Stigmasis</td><td>8.063.000 Cr</td></tr>' +
+    '<tr><td>Cactoida Vermis · Clypeus Speculumi · Fumerola Extremus · Recepta Deltahedronix · Stratum Cucumisis</td><td>7.115.000 Cr</td></tr>' +
+    '<tr><td>Recepta Conditivus · Tussock Virgam</td><td>6.457.000 Cr</td></tr>' +
+    '<tr><td>Aleoida Gravis · Osseus Discus · Recepta Umbrux</td><td>5.965.000 Cr</td></tr>' +
+    '<tr><td>Frutexa Flammasis</td><td>5.001.000 Cr</td></tr></table>' +
+    '<p>Con primer registro, el total cobrado es varias veces ese valor.</p>' +
+    '<h3>Rangos</h3><p>Directionless → Mostly Directionless (1,5 M) → Compiler (5,3 M) → Collector (12,8 M) → Cataloguer (32 M) → Taxonomist (65 M) → Ecologist (125,7 M) → Geneticist (216 M) → <b>Elite (432 M)</b>, y de ahí Elite I a V.</p>' +
+    '<p>Guía completa: <a href="https://eliteesp.es/2024/10/24/exobiologia-en-elite-dangerous/" target="_blank" rel="noreferrer">Exobiología en Elite Dangerous (eliteesp.es)</a></p></div>';
+  html += collapsible("exobiologia", "Exobiología", "guía", false, null, exoInner, "green");
 
   contentEl.innerHTML = html;
 }
