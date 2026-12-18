@@ -224,7 +224,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v52</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v53</footer>
 </main>
 
 <script>
@@ -815,10 +815,13 @@ function nearbyHtml(data) {
 }
 
 
-/* Ruta a un sistema: Spansh calcula los saltos; EDSM da características. */
-function calcRoute(from, dest, range) {
-  range = parseFloat(range) || 30;
-  state.route = { from: from, dest: dest, range: range, status: "calc", jumps: null, total: null, info: {} };
+/* Ruta a un sistema: EDSM da coordenadas y sistemas cercanos.
+   Nave: saltos dentro del alcance. Carguero: saltos de hasta 500 al,
+   buscando un sistema conocido cerca de cada punto intermedio. */
+function calcRoute(from, dest, range, carrier) {
+  range = carrier ? 500 : (parseFloat(range) || 30);
+  state.route = { from: from, dest: dest, range: range, carrier: !!carrier,
+    status: "calc", jumps: null, total: null, info: {} };
   state.openSections.ruta = true; render();
   var dist3 = function (a, b) {
     var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
@@ -838,6 +841,18 @@ function calcRoute(from, dest, range) {
     var jumps = [{ system: cur.name, distance_jumped: 0, neutron_star: false }];
     var visited = {}; visited[cur.name] = 1;
     var total = 0;
+    var fail = function () { state.route.status = "error"; render(); };
+    var advance = function (best) {
+      var d = dist3(cur.coords, best.coords);
+      visited[best.name] = 1;
+      state.route.info[best.name] = best;
+      jumps.push({ system: best.name, distance_jumped: d, neutron_star: false });
+      total += d;
+      cur = { name: best.name, coords: best.coords };
+      state.route.progress = jumps.length - 1;
+      if (state.openSections.ruta) render();
+      step();
+    };
     var step = function () {
       var remaining = dist3(cur.coords, goal.coords);
       if (remaining <= range) {
@@ -857,26 +872,50 @@ function calcRoute(from, dest, range) {
         }
         return;
       }
-      if (jumps.length > 300) { state.route.status = "error"; render(); return; }
+      if (jumps.length > 300) { fail(); return; }
+      if (carrier || range > 100) {
+        /* Punto intermedio en línea recta, repartiendo la distancia
+           entre los saltos que faltan; se busca un sistema real cerca. */
+        var nLeft = Math.ceil(remaining / range);
+        var baseStep = Math.min(range * 0.94, remaining / nLeft);
+        var tries = [[baseStep, 40], [baseStep, 80],
+                     [baseStep * 0.75, 80], [baseStep * 0.55, 80]];
+        var attempt = function (k) {
+          if (k >= tries.length) { fail(); return; }
+          var stepLen = tries[k][0], radius = tries[k][1];
+          var f = stepLen / remaining;
+          var tx = cur.coords.x + (goal.coords.x - cur.coords.x) * f;
+          var ty = cur.coords.y + (goal.coords.y - cur.coords.y) * f;
+          var tz = cur.coords.z + (goal.coords.z - cur.coords.z) * f;
+          edsm("/api-v1/sphere-systems?x=" + tx + "&y=" + ty + "&z=" + tz +
+               "&radius=" + radius + "&showCoordinates=1&showInformation=1&showPrimaryStar=1")
+          .then(function (list) {
+            var best = null, bestD = Infinity;
+            (Array.isArray(list) ? list : []).forEach(function (x) {
+              if (!x.coords || visited[x.name]) return;
+              if (dist3(x.coords, cur.coords) > range) return;
+              if (dist3(x.coords, goal.coords) >= remaining) return;
+              var d = dist3(x.coords, { x: tx, y: ty, z: tz });
+              if (d < bestD) { bestD = d; best = x; }
+            });
+            if (best) advance(best); else attempt(k + 1);
+          }).catch(function () { attempt(k + 1); });
+        };
+        attempt(0);
+        return;
+      }
       edsm("/api-v1/sphere-systems?systemName=" + encodeURIComponent(cur.name) +
            "&radius=" + range + "&showCoordinates=1&showInformation=1&showPrimaryStar=1")
       .then(function (list) {
         var best = null, bestRem = remaining;
-        (list || []).forEach(function (x) {
+        (Array.isArray(list) ? list : []).forEach(function (x) {
           if (!x.coords || visited[x.name]) return;
           var rem = dist3(x.coords, goal.coords);
           if (rem < bestRem) { bestRem = rem; best = x; }
         });
-        if (!best) { state.route.status = "error"; render(); return; }
-        visited[best.name] = 1;
-        state.route.info[best.name] = best;
-        jumps.push({ system: best.name, distance_jumped: best.distance, neutron_star: false });
-        total += best.distance;
-        cur = { name: best.name, coords: best.coords };
-        state.route.progress = jumps.length - 1;
-        if (state.openSections.ruta) render();
-        step();
-      }).catch(function () { state.route.status = "error"; render(); });
+        if (!best) { fail(); return; }
+        advance(best);
+      }).catch(fail);
     };
     step();
   }).catch(function () { state.route.status = "error"; render(); });
@@ -885,17 +924,31 @@ function routeHtml(data) {
   var r = state.route;
   var range = 30;
   try { range = localStorage.getItem("panel-ed-range") || 30; } catch (e) {}
-  var inner = '<p class="dim">Desde <b>' + esc(data.name) + '</b> hasta el sistema que escribas, ' +
-    'con el alcance de tu nave.</p>' +
+  if (!state.routeMode) {
+    try { state.routeMode = localStorage.getItem("panel-ed-route-mode") || "nave"; }
+    catch (e) { state.routeMode = "nave"; }
+  }
+  var carrier = state.routeMode === "carguero";
+  var inner = '<div style="display:flex;gap:.5rem;margin:.5rem 0">' +
+    '<button type="button" class="' + (carrier ? "btn-ghost" : "btn-accent") +
+      ' hud-sm" data-act="route-mode" data-mode="nave">Nave</button>' +
+    '<button type="button" class="' + (carrier ? "btn-accent" : "btn-ghost") +
+      ' hud-sm" data-act="route-mode" data-mode="carguero">Carguero · 500 al</button></div>' +
+    '<p class="dim">Desde <b>' + esc(data.name) + '</b> hasta el sistema que escribas, ' +
+    (carrier ? 'con saltos de carguero de hasta 500 al.' : 'con el alcance de tu nave.') + '</p>' +
     '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0">' +
     '<span style="position:relative;flex:2;min-width:10rem;display:block">' +
     '<input id="route-dest" style="border:2px solid #9a9a9a" type="text" autocomplete="off" placeholder="Sistema destino" value="' +
-      esc(r && r.from === data.name ? r.dest : "") + '" style="width:100%">' +
+      esc(r && r.from === data.name ? r.dest : (state.routeDest || "")) + '" style="width:100%">' +
     '<div class="suggestions hud-sm hidden" id="route-sug"></div></span>' +
-    '<input id="route-range" type="number" min="5" max="100" step="0.1" value="' + esc(range) +
-      '" aria-label="Alcance de salto en años luz" style="flex:1;min-width:5rem">' +
+    (carrier
+      ? '<span class="mono" style="flex:1;min-width:5rem;align-self:center">500 al por salto</span>'
+      : '<input id="route-range" type="number" min="5" max="500" step="0.1" value="' + esc(range) +
+        '" aria-label="Alcance de salto en años luz" style="flex:1;min-width:5rem">') +
     '<button type="button" class="btn-accent hud-sm" data-act="route-calc">Calcular ruta</button></div>' +
-    '<p class="dim">El número es el alcance de tu nave en años luz.</p>';
+    '<p class="dim">' + (carrier
+      ? 'Busca sistemas intermedios a menos de 500 al entre sí, para programar cada salto del carguero.'
+      : 'El número es el alcance de tu nave en años luz.') + '</p>';
   if (r && r.from === data.name) {
     if (r.status === "calc") inner += '<p class="sec-empty">Calculando la ruta a ' + esc(r.dest) +
       '… salto ' + (r.progress || 0) + '. En rutas largas puede tardar un minuto.</p>';
@@ -906,13 +959,15 @@ function routeHtml(data) {
         if (i === 0) return;
         sinceFuel++;
         var x0 = r.info[j.system] || {}, st0 = x0.primaryStar || {};
-        if (sinceFuel >= 4 && st0.isScoopable && i < r.jumps.length - 1) {
+        if (!r.carrier && sinceFuel >= 4 && st0.isScoopable && i < r.jumps.length - 1) {
           refuelAt[i] = true; sinceFuel = 0;
         }
       });
       inner += '<p><b>' + (r.jumps.length - 1) + ' saltos</b> · ' + fmt(r.total, 1) +
         ' al en total · pasas por ' + Math.max(0, r.jumps.length - 2) + ' sistemas intermedios.</p>' +
-        '<p class="dim">En <span style="color:#3ddc84"><b>verde</b></span>, dónde conviene repostar con el recolector (cada unos 5 saltos, en estrella apta).</p>' +
+        (r.carrier
+          ? '<p class="dim">Ruta de carguero: programa cada salto en el sistema indicado.</p>'
+          : '<p class="dim">En <span style="color:#3ddc84"><b>verde</b></span>, dónde conviene repostar con el recolector (cada unos 5 saltos, en estrella apta).</p>') +
         '<div class="cards">' + r.jumps.map(function (j, i) {
           var x = r.info[j.system] || {}, info = x.information || {}, star = x.primaryStar || {};
           var meta = [];
@@ -1438,14 +1493,26 @@ document.addEventListener("click", function (e) {
     if (rd) rd.value = btn.getAttribute("data-name");
     var rs = document.getElementById("route-sug");
     if (rs) { rs.innerHTML = ""; rs.classList.add("hidden"); }
+  } else if (act === "route-mode") {
+    var destEl0 = document.getElementById("route-dest");
+    if (destEl0) state.routeDest = destEl0.value;
+    state.routeMode = btn.getAttribute("data-mode") || "nave";
+    state.openSections.ruta = true;
+    try { localStorage.setItem("panel-ed-route-mode", state.routeMode); } catch (e) {}
+    render();
   } else if (act === "route-calc") {
     var destEl = document.getElementById("route-dest");
     var rangeEl = document.getElementById("route-range");
     var dest = destEl ? destEl.value.trim() : "";
     var range = rangeEl ? rangeEl.value : "30";
     if (!dest) { setNotice("Escribe el sistema destino."); return; }
-    try { localStorage.setItem("panel-ed-range", range); } catch (e) {}
-    calcRoute(state.data.name, dest, range);
+    state.routeDest = dest;
+    if (state.routeMode === "carguero") {
+      calcRoute(state.data.name, dest, 500, true);
+    } else {
+      try { localStorage.setItem("panel-ed-range", range); } catch (e) {}
+      calcRoute(state.data.name, dest, range, false);
+    }
   } else if (act === "refresh") refresh();
   else if (act === "section") {
     var key = btn.getAttribute("data-key");
