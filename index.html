@@ -512,6 +512,9 @@ var state = {
 var inputEl = document.getElementById("sistema");
 var sugEl = document.getElementById("suggestions");
 var noticeEl = document.getElementById("notice");
+try { state.recents = JSON.parse(localStorage.getItem("panel-ed-recents") || "[]"); } catch (e) { state.recents = []; }
+if (!Array.isArray(state.recents)) state.recents = [];
+function saveRecents() { try { localStorage.setItem("panel-ed-recents", JSON.stringify(state.recents)); } catch (e) {} }
 var recentsEl = document.getElementById("recents");
 var contentEl = document.getElementById("content");
 var clearEl = document.getElementById("clear-input");
@@ -803,7 +806,7 @@ function render() {
       "que aparece mientras escribes. Te muestro si puedes cargar combustible, todos sus planetas, " +
       "sus estaciones orbitales y sus asentamientos con sus servicios.</p>" +
       '<div class="examples">' +
-      ["Sol", "Shinrarta Dezhra", "Deciat", "Colonia"].map(function (n) {
+      (state.recents.length ? state.recents.slice(0, 4) : ["Sol", "Shinrarta Dezhra", "Deciat", "Colonia"]).map(function (n) {
         return '<button type="button" class="chip hud-sm" data-act="recent" data-name="' + n + '">' + n + "</button>";
       }).join("") + "</div>";
     return;
@@ -1080,7 +1083,7 @@ function search(name) {
     state.loading = false;
     state.data = data;
     if (data.found) {
-      state.recents = [data.name].concat(state.recents.filter(function (r) { return r !== data.name; })).slice(0, 8);
+      state.recents = [data.name].concat(state.recents.filter(function (r) { return r !== data.name; })).slice(0, 8); saveRecents();
       inputEl.value = data.name;
     }
     render();
@@ -1250,7 +1253,7 @@ document.addEventListener("click", function (e) {
   else if (act === "suggest" || act === "recent") search(btn.getAttribute("data-name"));
   else if (act === "recent-x") {
     var name = btn.getAttribute("data-name");
-    state.recents = state.recents.filter(function (r) { return r !== name; });
+    state.recents = state.recents.filter(function (r) { return r !== name; }); saveRecents();
     renderRecents();
   } else if (act === "refresh") refresh();
   else if (act === "section") {
@@ -1275,7 +1278,7 @@ document.addEventListener("click", function (e) {
     render();
   }
 });
-render();
+if (state.recents.length) search(state.recents[0]); else render();
 
 /* ---------- PWA: instalación ---------- */
 (function () {
