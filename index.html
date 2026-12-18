@@ -224,7 +224,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v55</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v56</footer>
 </main>
 
 <script>
@@ -838,6 +838,9 @@ function calcRoute(from, dest, range, carrier) {
   Promise.all([sysCoords(from), sysCoords(dest)]).then(function (pair) {
     var cur = pair[0], goal = pair[1];
     state.route.dest = goal.name;
+    state.route.straight = dist3(cur.coords, goal.coords);
+    state.route.minJumps = Math.max(1, Math.ceil(state.route.straight / range));
+    render();
     var jumps = [{ system: cur.name, distance_jumped: 0, neutron_star: false }];
     var visited = {}; visited[cur.name] = 1;
     var total = 0;
@@ -888,16 +891,19 @@ function calcRoute(from, dest, range, carrier) {
           var ty = cur.coords.y + (goal.coords.y - cur.coords.y) * f;
           var tz = cur.coords.z + (goal.coords.z - cur.coords.z) * f;
           edsm("/api-v1/sphere-systems?x=" + tx + "&y=" + ty + "&z=" + tz +
-               "&radius=" + radius + "&showCoordinates=1&showInformation=1&showPrimaryStar=1")
+               "&radius=" + radius + "&showCoordinates=1")
           .then(function (list) {
-            var best = null, bestD = Infinity;
+            var best = null, bestD = Infinity, bestOk = null, bestOkD = Infinity;
             (Array.isArray(list) ? list : []).forEach(function (x) {
               if (!x.coords || visited[x.name]) return;
               if (dist3(x.coords, cur.coords) > range) return;
-              if (dist3(x.coords, goal.coords) >= remaining) return;
+              var remX = dist3(x.coords, goal.coords);
+              if (remX >= remaining) return;
               var d = dist3(x.coords, { x: tx, y: ty, z: tz });
               if (d < bestD) { bestD = d; best = x; }
+              if (remX <= range * (nLeft - 1) && d < bestOkD) { bestOkD = d; bestOk = x; }
             });
+            best = bestOk || best;
             if (best) advance(best); else attempt(k + 1);
           }).catch(function () { attempt(k + 1); });
         };
@@ -905,7 +911,7 @@ function calcRoute(from, dest, range, carrier) {
         return;
       }
       edsm("/api-v1/sphere-systems?systemName=" + encodeURIComponent(cur.name) +
-           "&radius=" + range + "&showCoordinates=1&showInformation=1&showPrimaryStar=1")
+           "&radius=" + range + "&showCoordinates=1")
       .then(function (list) {
         var best = null, bestRem = remaining;
         (Array.isArray(list) ? list : []).forEach(function (x) {
@@ -950,6 +956,14 @@ function routeHtml(data) {
       ? 'Busca sistemas intermedios a menos de 500 al entre sí, para programar cada salto del carguero.'
       : 'El número es el alcance de tu nave en años luz.') + '</p>';
   if (r && r.from === data.name) {
+    if (r.straight) {
+      inner += '<p><b>Distancia en línea recta: ' + fmt(r.straight, 1) + ' al.</b> ' +
+        (r.straight > r.range
+          ? 'Supera ' + (r.carrier ? 'un salto de carguero de 500 al' : 'tu alcance de ' + fmt(r.range, 1) + ' al') +
+            ' en ' + fmt(r.straight - r.range, 1) + ' al: hacen falta al menos <b>' +
+            r.minJumps + ' saltos</b>.'
+          : 'Cabe en un solo salto.') + '</p>';
+    }
     if (r.status === "calc") inner += '<p class="sec-empty">Calculando la ruta a ' + esc(r.dest) +
       '… salto ' + (r.progress || 0) + '. En rutas largas puede tardar un minuto.</p>';
     else if (r.status === "error") inner += '<p class="sec-empty">No se ha podido calcular. Revisa el nombre del destino y el alcance.</p>';
