@@ -112,6 +112,7 @@
     font-size:1.125rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
   .sec-btn.hl{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
   .sec-btn.green{border-color:#2e7d4f;color:#3ddc84}
+  .sec-btn.green.white-title{color:#ffffff}
   .sec-btn.gold{border-color:#8a6d1f;color:#f5c542}
   .sec-btn.cyan{border-color:#1f6f8a;color:var(--cyan)}
   .sec-btn.white{border-color:#ffffff;color:#ffffff}
@@ -224,7 +225,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v62</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v63</footer>
 </main>
 
 <script>
@@ -1209,7 +1210,7 @@ function render() {
     '<p>Con primer registro, el total cobrado es varias veces ese valor.</p>' +
     '<h3>Rangos</h3><p>Directionless → Mostly Directionless (1,5 M) → Compiler (5,3 M) → Collector (12,8 M) → Cataloguer (32 M) → Taxonomist (65 M) → Ecologist (125,7 M) → Geneticist (216 M) → <b>Elite (432 M)</b>, y de ahí Elite I a V.</p>' +
     '</div>';
-  html += collapsible("exobiologia", "Exobiología", "guía", false, null, exoInner, "green");
+  html += collapsible("exobiologia", "Exobiología", "guía", false, null, exoInner, "green white-title");
 
   /* Minería: guía fija, tras Exobiología */
   var minInner = '<div class="exo gold">' +
@@ -1241,7 +1242,7 @@ function render() {
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
-  html += collapsible("mineria", "Minería", "guía", false, null, minInner, "green");
+  html += collapsible("mineria", "Minería", "guía", false, null, minInner, "green white-title");
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
@@ -1276,7 +1277,7 @@ function render() {
     '<li>Las misiones de entrega y de minería suelen pagar mejor que el comercio libre al principio.</li>' +
     '<li>Con portaflotas puedes comprar barato en masa y vender donde paguen más, sin prisa.</li></ul>' +
     '<h3>Rangos de comerciante</h3><p>Pedlar → Mostly Penniless → Dealer → Merchant → Broker → Entrepreneur → Tycoon → <b>Elite</b>. Cuenta el beneficio total acumulado comerciando.</p></div>';
-  html += collapsible("comercio", "Comercio", "guía", false, null, comInner, "green");
+  html += collapsible("comercio", "Comercio", "guía", false, null, comInner, "green white-title");
 
   contentEl.innerHTML = html;
 }
