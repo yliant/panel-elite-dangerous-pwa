@@ -225,7 +225,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v64</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v63</footer>
 </main>
 
 <script>
@@ -717,10 +717,6 @@ function stationCard(station, highlightLabel) {
           return '<span class="tag hud-sm' + (s === highlightLabel ? " fill-cyan" : "") + '">' + esc(s) + "</span>";
         }).join("") + "</div>"
       : '<p class="nosvc">Sin servicios registrados.</p>') +
-    ((station.haveOutfitting || station.haveShipyard)
-      ? '<p style="margin:.5rem 0 0"><a style="color:var(--cyan)" target="_blank" rel="noreferrer" href="https://inara.cz/elite/station/?search=' +
-        encodeURIComponent(station.name) + '">Ver equipamiento y naves en INARA ↗</a></p>'
-      : "") +
     "</article>";
 }
 
