@@ -116,6 +116,8 @@
   .sec-btn.cyan{border-color:#1f6f8a;color:var(--cyan)}
   .sec-btn.white{border-color:#ffffff;color:#ffffff}
   .sec-btn.grey{border-color:#9a9a9a;color:#c8c8c8}
+  .sec-btn.small{font-size:.72rem;letter-spacing:.04em}
+  .sec-btn.small .title{flex-wrap:nowrap;white-space:nowrap}
   .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
   .exo.gold h3,.exo.gold th{color:#f5c542}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
@@ -219,7 +221,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v42</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v43</footer>
 </main>
 
 <script>
@@ -1065,7 +1067,7 @@ function render() {
   }
   filterInner += "</div>";
   html += collapsible("filtro", "Filtrar estaciones y asentamientos por servicio",
-    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "gold");
+    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "gold small");
 
   if (stars.length > 0) {
     html += collapsible("estrellas", "Cantidad de estrelles", String(stars.length), false, null, bodyCards(stars));
@@ -1164,7 +1166,7 @@ function render() {
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
-  html += collapsible("mineria", "Minería", "guía", false, null, minInner, "gold");
+  html += collapsible("mineria", "Minería", "guía", false, null, minInner, "green");
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
@@ -1199,7 +1201,7 @@ function render() {
     '<li>Las misiones de entrega y de minería suelen pagar mejor que el comercio libre al principio.</li>' +
     '<li>Con portaflotas puedes comprar barato en masa y vender donde paguen más, sin prisa.</li></ul>' +
     '<h3>Rangos de comerciante</h3><p>Pedlar → Mostly Penniless → Dealer → Merchant → Broker → Entrepreneur → Tycoon → <b>Elite</b>. Cuenta el beneficio total acumulado comerciando.</p></div>';
-  html += collapsible("comercio", "Comercio", "guía", false, null, comInner, "cyan");
+  html += collapsible("comercio", "Comercio", "guía", false, null, comInner, "green");
 
   contentEl.innerHTML = html;
 }
