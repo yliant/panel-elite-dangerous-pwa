@@ -219,7 +219,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v37</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v38</footer>
 </main>
 
 <script>
@@ -516,6 +516,7 @@ var sugEl = document.getElementById("suggestions");
 var noticeEl = document.getElementById("notice");
 try { state.recents = JSON.parse(localStorage.getItem("panel-ed-recents") || "[]"); } catch (e) { state.recents = []; }
 if (!Array.isArray(state.recents)) state.recents = [];
+state.recents = state.recents.slice(0, 4);
 function saveRecents() { try { localStorage.setItem("panel-ed-recents", JSON.stringify(state.recents)); } catch (e) {} }
 var recentsEl = document.getElementById("recents");
 var contentEl = document.getElementById("content");
@@ -1220,7 +1221,7 @@ function search(name) {
     state.loading = false;
     state.data = data;
     if (data.found) {
-      state.recents = [data.name].concat(state.recents.filter(function (r) { return r !== data.name; })).slice(0, 8); saveRecents();
+      state.recents = [data.name].concat(state.recents.filter(function (r) { return r !== data.name; })).slice(0, 4); saveRecents();
       inputEl.value = data.name;
     }
     render();
