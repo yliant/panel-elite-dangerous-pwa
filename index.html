@@ -219,7 +219,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v39</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v40</footer>
 </main>
 
 <script>
@@ -806,7 +806,7 @@ function nearbyHtml(data) {
       '<span class="mono dim">' + fmt(x.distance, 1) + ' al</span></button>' +
       '<p class="dim">' + esc(meta.join(" · ")) + '</p><p class="dim">' + esc(counts) + "</p></div>";
   }).join("") + "</div>";
-  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, null, inner, "grey");
+  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, null, inner, "gold");
 }
 
 
