@@ -763,7 +763,7 @@ function fetchNearby(name) {
     if (state.nearbyFor !== name) return;
     var arr = (Array.isArray(list) ? list : [])
       .filter(function (x) { return x.name && x.name.toLowerCase() !== name.toLowerCase(); })
-      .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 15);
+      .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 50);
     state.nearby = arr; render();
     arr.forEach(function (x) {
       edsm("/api-system-v1/stations?systemName=" + encodeURIComponent(x.name)).then(function (d) {
