@@ -218,7 +218,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v34</footer>
 </main>
 
 <script>
@@ -754,12 +754,12 @@ function stationSection(key, title, fullList, emptyMsg) {
 }
 
 
-/* Sistemas cercanos: esfera EDSM de 50 al, con recuento de estaciones. */
+/* Sistemas cercanos: esfera EDSM de 100 al, con recuento de estaciones. */
 function fetchNearby(name) {
   if (state.nearbyFor === name) return;
   state.nearbyFor = name; state.nearby = null;
   edsm("/api-v1/sphere-systems?systemName=" + encodeURIComponent(name) +
-       "&radius=50&showInformation=1&showPrimaryStar=1").then(function (list) {
+       "&radius=100&showInformation=1&showPrimaryStar=1").then(function (list) {
     if (state.nearbyFor !== name) return;
     var arr = (Array.isArray(list) ? list : [])
       .filter(function (x) { return x.name && x.name.toLowerCase() !== name.toLowerCase(); })
@@ -789,7 +789,7 @@ function nearbyHtml(data) {
   var list = state.nearby;
   var inner;
   if (list === null) inner = '<p class="sec-empty">Consultando sistemas cercanos…</p>';
-  else if (!list.length) inner = '<p class="sec-empty">Sin sistemas conocidos a menos de 50 al.</p>';
+  else if (!list.length) inner = '<p class="sec-empty">Sin sistemas conocidos a menos de 100 al.</p>';
   else inner = '<div class="cards">' + list.map(function (x) {
     var info = x.information || {}, star = x.primaryStar || {};
     var meta = [fmt(x.distance, 1) + " al"];
@@ -804,7 +804,7 @@ function nearbyHtml(data) {
       '<span class="mono dim">' + fmt(x.distance, 1) + ' al</span></button>' +
       '<p class="dim">' + esc(meta.join(" · ")) + '</p><p class="dim">' + esc(counts) + "</p></div>";
   }).join("") + "</div>";
-  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, null, inner);
+  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 100 al" : "…", false, null, inner);
 }
 
 
