@@ -118,6 +118,9 @@
   .sec-btn.grey{border-color:#9a9a9a;color:#c8c8c8}
   .sec-btn.small{font-size:.72rem;letter-spacing:.04em}
   .sec-btn.small .title{flex-wrap:nowrap;white-space:nowrap}
+  .sec-btn.filter-title .title{flex:1;justify-content:center;text-align:center}
+  .sec-btn.filter-title .ft1{display:block;width:100%;font-size:1rem;letter-spacing:.06em}
+  .sec-btn.filter-title .ft2{display:block;width:100%;text-align:center}
   .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
   .exo.gold h3,.exo.gold th{color:#f5c542}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
@@ -221,7 +224,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v43</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v44</footer>
 </main>
 
 <script>
@@ -721,7 +724,7 @@ function collapsible(key, title, count, highlight, badge, inner, cls) {
   return '<section class="collapsible"><h2>' +
     '<button type="button" class="sec-btn hud-sm' + (highlight ? " hl" : "") + (cls ? " " + cls : "") + '" data-act="section" data-key="' + key + '"' +
     ' aria-expanded="' + open + '" aria-controls="seccion-' + key + '">' +
-    '<span class="title">' + esc(title) + ' <span class="count mono">(' + esc(count) + ")</span>" +
+    '<span class="title">' + (title.indexOf("<") >= 0 ? title : esc(title)) + ' <span class="count mono">(' + esc(count) + ")</span>" +
     (badge ? '<span class="badge hud-sm' + (highlight ? " hl" : "") + '">' + esc(badge) + "</span>" : "") +
     '</span><span class="chev" aria-hidden="true">' + (open ? "▲" : "▼") + "</span></button></h2>" +
     (open ? '<div class="sec-body" id="seccion-' + key + '">' + inner + "</div>" : "") +
@@ -1066,8 +1069,8 @@ function render() {
       '<button type="button" class="hud-sm" data-act="clear-filter">Quitar filtro</button></p>';
   }
   filterInner += "</div>";
-  html += collapsible("filtro", "Filtrar estaciones y asentamientos por servicio",
-    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "gold small");
+  html += collapsible("filtro", '<span class="ft1">Filtrar estaciones y asentamientos</span><span class="ft2">por servicio</span>',
+    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "gold filter-title");
 
   if (stars.length > 0) {
     html += collapsible("estrellas", "Cantidad de estrelles", String(stars.length), false, null, bodyCards(stars));
