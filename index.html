@@ -219,7 +219,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v40</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v41</footer>
 </main>
 
 <script>
@@ -1065,7 +1065,7 @@ function render() {
   }
   filterInner += "</div>";
   html += collapsible("filtro", "Filtrar estaciones y asentamientos por servicio",
-    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "cyan");
+    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "gold");
 
   if (stars.length > 0) {
     html += collapsible("estrellas", "Cantidad de estrelles", String(stars.length), false, null, bodyCards(stars));
