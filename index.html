@@ -763,17 +763,25 @@ function fetchNearby(name) {
     if (state.nearbyFor !== name) return;
     var arr = (Array.isArray(list) ? list : [])
       .filter(function (x) { return x.name && x.name.toLowerCase() !== name.toLowerCase(); })
-      .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 50);
+      .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 100);
     state.nearby = arr; render();
-    arr.forEach(function (x) {
-      edsm("/api-system-v1/stations?systemName=" + encodeURIComponent(x.name)).then(function (d) {
+    var queue = arr.slice();
+    var nextBatch = function () {
+      var batch = queue.splice(0, 10);
+      if (!batch.length) return;
+      Promise.allSettled(batch.map(function (x) {
+      return edsm("/api-system-v1/stations?systemName=" + encodeURIComponent(x.name)).then(function (d) {
         var st = (d && d.stations) || [];
         x._orb = st.filter(function (y) { return ORBITAL[y.type]; }).length;
         x._set = st.filter(function (y) { return !ORBITAL[y.type] && !PLANETARY[y.type] && y.type !== "Fleet Carrier"; }).length;
         x._port = st.filter(function (y) { return PLANETARY[y.type]; }).length;
-        if (state.nearbyFor === name && state.openSections.cercanos) render();
       }).catch(function () {});
-    });
+      })).then(function () {
+        if (state.nearbyFor === name && state.openSections.cercanos) render();
+        nextBatch();
+      });
+    };
+    nextBatch();
   }).catch(function () { if (state.nearbyFor === name) { state.nearby = []; render(); } });
 }
 function nearbyHtml(data) {
@@ -1502,7 +1510,13 @@ if (state.recents.length) search(state.recents[0]); else render();
      descargable va en la raíz (sw.js); aquí se prueba también en assets/. */
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("sw.js").catch(function () {
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReloaded) return; swReloaded = true; location.reload();
+    });
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      if (reg && reg.update) reg.update();
+    }).catch(function () {
       return navigator.serviceWorker.register("data:application/javascript;base64,LyogUGFuZWwgZGUgRWxpdGUgRGFuZ2Vyb3VzIChQV0EpOiBndWFyZGEgbGEgYXBwIHBhcmEgYWJyaXJsYSBzaW4gY29uZXhpw7NuLgogICBMb3MgZGF0b3MgZGUgRURTTSBzaWVtcHJlIHNlIHBpZGVuIGVuIHZpdm8gYSBsYSByZWQuICovCnZhciBDQUNIRSA9ICJwYW5lbC1lZC12MSI7CnZhciBBUkNISVZPUyA9IFsKICAiLi8iLAogICIuL2luZGV4Lmh0bWwiLAogICIuL2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tMTgwLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIKXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGxTZXR0bGVkKAogICAgICAgIEFSQ0hJVk9TLm1hcChmdW5jdGlvbiAodXJsKSB7IHJldHVybiBjYWNoZS5hZGQodXJsKTsgfSkKICAgICAgKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoCiAgICAgICAga2V5cy5maWx0ZXIoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGsgIT09IENBQ0hFOyB9KQogICAgICAgICAgICAubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KQogICAgICApOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgdXJsID0gbmV3IFVSTChldmVudC5yZXF1ZXN0LnVybCk7CiAgaWYgKGV2ZW50LnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIiB8fCB1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgcmVkID0gZmV0Y2goZXZlbnQucmVxdWVzdCkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcy5vaykgewogICAgICAgICAgdmFyIGNvcGlhID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KGV2ZW50LnJlcXVlc3QsIGNvcGlhKTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICBpZiAoY2FjaGVkKSByZXR1cm4gY2FjaGVkOwogICAgICAgIGlmIChldmVudC5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHJldHVybiBjYWNoZXMubWF0Y2goIi4vaW5kZXguaHRtbCIpOwogICAgICAgIHRocm93IG5ldyBFcnJvcigiU2luIGNvbmV4acOzbiIpOwogICAgICB9KTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCByZWQ7CiAgICB9KQogICk7Cn0pOwo=");
     }).catch(function () { /* sin SW la app sigue funcionando en línea */ });
   }
