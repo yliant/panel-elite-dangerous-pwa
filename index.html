@@ -996,6 +996,7 @@ function render() {
 
   var html = "";
   html += nearbyHtml(data);
+  html += '<section class="fuel hud' + (scoopable.length ? "" : " no") + '">';
   html += '<div class="sys-head"><h1>' + esc(data.name) + "</h1>" +
     '<button type="button" class="btn-ghost hud-sm" data-act="refresh"' + (state.loading ? " disabled" : "") + ">" +
     (state.loading ? "Actualizando…" : "↻ Actualizar") + "</button></div>";
@@ -1007,8 +1008,7 @@ function render() {
     "</p>";
 
   /* Combustible */
-  html += '<section class="fuel hud' + (scoopable.length ? "" : " no") + '">' +
-    '<p class="lbl">Cargar combustible con recolector</p>' +
+  html += '<p class="lbl" style="margin-top:1rem">Cargar combustible con recolector</p>' +
     '<p class="big">' + (scoopable.length ? "Sí se puede" : "No se puede") + "</p>" +
     '<p class="dim">' + (scoopable.length
       ? "Estrella" + (scoopable.length > 1 ? "s" : "") + " apta" + (scoopable.length > 1 ? "s" : "") + ": " +
