@@ -802,39 +802,66 @@ function nearbyHtml(data) {
 
 /* Ruta a un sistema: Spansh calcula los saltos; EDSM da características. */
 function calcRoute(from, dest, range) {
+  range = parseFloat(range) || 30;
   state.route = { from: from, dest: dest, range: range, status: "calc", jumps: null, total: null, info: {} };
   state.openSections.ruta = true; render();
-  var url = "https://spansh.co.uk/api/route?from=" + encodeURIComponent(from) +
-    "&to=" + encodeURIComponent(dest) + "&range=" + encodeURIComponent(range);
-  fetch(url).then(function (r) { return r.json(); }).then(function (d) {
-    if (!d.job) throw new Error("sin trabajo");
-    var tries = 0;
-    var poll = function () {
-      fetch("https://spansh.co.uk/api/results/" + d.job).then(function (r) { return r.json(); })
-      .then(function (res) {
-        if (res.result && res.result.every_jump) {
-          state.route.status = "ok";
-          state.route.jumps = res.result.every_jump;
-          state.route.total = res.result.distance;
-          render();
-          var names = state.route.jumps.map(function (j) { return j.system; });
-          for (var i = 0; i < names.length; i += 40) {
-            (function (chunk) {
-              var q = chunk.map(function (n) { return "systemName[]=" + encodeURIComponent(n); }).join("&");
-              edsm("/api-v1/systems?" + q + "&showInformation=1&showPrimaryStar=1").then(function (list) {
-                (list || []).forEach(function (x) { state.route.info[x.name] = x; });
-                if (state.openSections.ruta) render();
-              }).catch(function () {});
-            })(names.slice(i, i + 40));
-          }
-        } else if (++tries < 100) setTimeout(poll, 3000);
-        else { state.route.status = "error"; render(); }
-      }).catch(function () {
-        if (++tries < 100) setTimeout(poll, 3000);
-        else { state.route.status = "error"; render(); }
-      });
+  var dist3 = function (a, b) {
+    var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  };
+  var sysCoords = function (name) {
+    return edsm("/api-v1/system?systemName=" + encodeURIComponent(name) +
+      "&showCoordinates=1&showInformation=1&showPrimaryStar=1").then(function (d) {
+      if (!d || !d.coords) throw new Error("sin coordenadas");
+      state.route.info[d.name] = d;
+      return { name: d.name, coords: d.coords };
+    });
+  };
+  Promise.all([sysCoords(from), sysCoords(dest)]).then(function (pair) {
+    var cur = pair[0], goal = pair[1];
+    state.route.dest = goal.name;
+    var jumps = [{ system: cur.name, distance_jumped: 0, neutron_star: false }];
+    var visited = {}; visited[cur.name] = 1;
+    var total = 0;
+    var step = function () {
+      var remaining = dist3(cur.coords, goal.coords);
+      if (remaining <= range) {
+        jumps.push({ system: goal.name, distance_jumped: remaining, neutron_star: false });
+        total += remaining;
+        state.route.status = "ok"; state.route.jumps = jumps; state.route.total = total;
+        render();
+        var names = jumps.map(function (j) { return j.system; });
+        for (var i = 0; i < names.length; i += 40) {
+          (function (chunk) {
+            var q = chunk.map(function (n) { return "systemName[]=" + encodeURIComponent(n); }).join("&");
+            edsm("/api-v1/systems?" + q + "&showInformation=1&showPrimaryStar=1").then(function (list) {
+              (list || []).forEach(function (x) { state.route.info[x.name] = x; });
+              if (state.openSections.ruta) render();
+            }).catch(function () {});
+          })(names.slice(i, i + 40));
+        }
+        return;
+      }
+      if (jumps.length > 300) { state.route.status = "error"; render(); return; }
+      edsm("/api-v1/sphere-systems?systemName=" + encodeURIComponent(cur.name) +
+           "&radius=" + range + "&showCoordinates=1&showInformation=1&showPrimaryStar=1")
+      .then(function (list) {
+        var best = null, bestRem = remaining;
+        (list || []).forEach(function (x) {
+          if (!x.coords || visited[x.name]) return;
+          var rem = dist3(x.coords, goal.coords);
+          if (rem < bestRem) { bestRem = rem; best = x; }
+        });
+        if (!best) { state.route.status = "error"; render(); return; }
+        visited[best.name] = 1;
+        state.route.info[best.name] = best;
+        jumps.push({ system: best.name, distance_jumped: best.distance, neutron_star: false });
+        total += best.distance;
+        cur = { name: best.name, coords: best.coords };
+        step();
+      }).catch(function () { state.route.status = "error"; render(); });
     };
-    poll();
+    step();
   }).catch(function () { state.route.status = "error"; render(); });
 }
 function routeHtml(data) {
