@@ -114,6 +114,7 @@
   .sec-btn.green{border-color:#2e7d4f;color:#3ddc84}
   .sec-btn.gold{border-color:#8a6d1f;color:#f5c542}
   .sec-btn.cyan{border-color:#1f6f8a;color:var(--cyan)}
+  .sec-btn.white{border-color:#ffffff;color:#ffffff}
   .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
   .exo.gold h3,.exo.gold th{color:#f5c542}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
@@ -873,9 +874,9 @@ function routeHtml(data) {
         }).join("") + "</div>";
     }
   }
-  return collapsible("ruta", "Ruta a un sistema",
+  return collapsible("ruta", "Ruta a otro sistema",
     r && r.from === data.name && r.jumps ? (r.jumps.length - 1) + " saltos a " + r.dest : "desde " + data.name,
-    false, null, inner);
+    false, null, inner, "white");
 }
 
 function render() {
