@@ -858,6 +858,8 @@ function calcRoute(from, dest, range) {
         jumps.push({ system: best.name, distance_jumped: best.distance, neutron_star: false });
         total += best.distance;
         cur = { name: best.name, coords: best.coords };
+        state.route.progress = jumps.length - 1;
+        if (state.openSections.ruta) render();
         step();
       }).catch(function () { state.route.status = "error"; render(); });
     };
@@ -880,7 +882,8 @@ function routeHtml(data) {
     '<button type="button" class="btn-accent hud-sm" data-act="route-calc">Calcular ruta</button></div>' +
     '<p class="dim">El número es tu alcance de salto en años luz.</p>';
   if (r && r.from === data.name) {
-    if (r.status === "calc") inner += '<p class="sec-empty">Calculando la ruta a ' + esc(r.dest) + '… puede tardar un poco.</p>';
+    if (r.status === "calc") inner += '<p class="sec-empty">Calculando la ruta a ' + esc(r.dest) +
+      '… salto ' + (r.progress || 0) + '. En rutas largas puede tardar un minuto.</p>';
     else if (r.status === "error") inner += '<p class="sec-empty">No se ha podido calcular. Revisa el nombre del destino y el alcance.</p>';
     else if (r.jumps) {
       var sinceFuel = 0, refuelAt = {};
