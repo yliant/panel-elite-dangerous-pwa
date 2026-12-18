@@ -856,8 +856,18 @@ function routeHtml(data) {
     if (r.status === "calc") inner += '<p class="sec-empty">Calculando la ruta a ' + esc(r.dest) + '… puede tardar un poco.</p>';
     else if (r.status === "error") inner += '<p class="sec-empty">No se ha podido calcular. Revisa el nombre del destino y el alcance.</p>';
     else if (r.jumps) {
+      var sinceFuel = 0, refuelAt = {};
+      r.jumps.forEach(function (j, i) {
+        if (i === 0) return;
+        sinceFuel++;
+        var x0 = r.info[j.system] || {}, st0 = x0.primaryStar || {};
+        if (sinceFuel >= 4 && st0.isScoopable && i < r.jumps.length - 1) {
+          refuelAt[i] = true; sinceFuel = 0;
+        }
+      });
       inner += '<p><b>' + (r.jumps.length - 1) + ' saltos</b> · ' + fmt(r.total, 1) +
         ' al en total · pasas por ' + Math.max(0, r.jumps.length - 2) + ' sistemas intermedios.</p>' +
+        '<p class="dim">En <span style="color:#3ddc84"><b>verde</b></span>, dónde conviene repostar con el recolector (cada unos 5 saltos, en estrella apta).</p>' +
         '<div class="cards">' + r.jumps.map(function (j, i) {
           var x = r.info[j.system] || {}, info = x.information || {}, star = x.primaryStar || {};
           var meta = [];
@@ -869,10 +879,13 @@ function routeHtml(data) {
           if (info.allegiance) meta.push(tr(info.allegiance));
           if (info.economy) meta.push(tr(info.economy));
           if (info.security) meta.push("Seguridad " + tr(info.security));
+          var refuel = !!refuelAt[i];
           return '<div class="card hud-sm"><button type="button" class="card-head" data-act="recent" data-name="' +
             esc(j.system) + '"><span class="card-title" style="color:#35c4e8">' + esc(j.system) + '</span>' +
             '<span class="mono dim">' + (i === 0 ? "0" : fmt(j.distance_jumped, 1)) + ' al</span></button>' +
-            '<p class="dim">' + esc(meta.join(" · ")) + "</p></div>";
+            '<p class="dim">' + esc(meta.join(" · ")) + "</p>" +
+            (refuel ? '<p style="color:#3ddc84"><b>⛽ Reposta aquí con el recolector</b></p>' : "") +
+            "</div>";
         }).join("") + "</div>";
     }
   }
