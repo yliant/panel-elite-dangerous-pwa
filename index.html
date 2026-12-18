@@ -224,7 +224,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v61</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v62</footer>
 </main>
 
 <script>
@@ -944,12 +944,12 @@ function routeHtml(data) {
     (carrier ? 'con saltos de carguero de hasta 500 al.' : 'con el alcance de tu nave.') + '</p>' +
     '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;margin:.5rem 0">' +
     '<span style="position:relative;flex:2;min-width:10rem;display:block">' +
-    '<input id="route-dest" style="border:2px solid #9a9a9a;background:#000;border-radius:0;padding:.6rem .75rem;width:100%" type="text" autocomplete="off" placeholder="Sistema destino" value="' +
+    '<label for="route-dest" style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:.3rem;white-space:nowrap">Sistema destino</label>' +
+    '<input id="route-dest" style="border:2px solid #9a9a9a;background:#000;border-radius:0;padding:.6rem .75rem;width:100%" type="text" autocomplete="off" placeholder="Escribe el sistema" value="' +
       esc(r && r.from === data.name ? r.dest : (state.routeDest || "")) + '">' +
     '<div class="suggestions hud-sm hidden" id="route-sug"></div></span>' +
     '<span style="flex:1;min-width:5rem;display:block">' +
-      '<label for="route-range" class="dim" style="display:block;font-size:.8125rem;margin-bottom:.25rem">' +
-        (carrier ? 'Alcance del carguero en al' : 'Alcance de tu nave en al') + '</label>' +
+      '<label for="route-range" style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:.3rem;white-space:nowrap">Alcance en al</label>' +
       '<input id="route-range" type="number" min="5" max="500" step="0.1" value="' +
         (carrier ? '500' : esc(range)) + '"' + (carrier ? ' readonly' : '') +
         ' aria-label="' + (carrier ? 'Alcance del carguero en años luz' : 'Alcance de tu nave en años luz') +
