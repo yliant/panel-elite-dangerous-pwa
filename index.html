@@ -224,7 +224,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v59</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v60</footer>
 </main>
 
 <script>
@@ -942,19 +942,21 @@ function routeHtml(data) {
       ' hud-sm" data-act="route-mode" data-mode="carguero">Carguero (Max. 500 al)</button></div>' +
     '<p class="dim">Desde <b>' + esc(data.name) + '</b> hasta el sistema que escribas, ' +
     (carrier ? 'con saltos de carguero de hasta 500 al.' : 'con el alcance de tu nave.') + '</p>' +
-    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0">' +
+    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;margin:.5rem 0">' +
     '<span style="position:relative;flex:2;min-width:10rem;display:block">' +
     '<input id="route-dest" style="border:2px solid #9a9a9a" type="text" autocomplete="off" placeholder="Sistema destino" value="' +
       esc(r && r.from === data.name ? r.dest : (state.routeDest || "")) + '" style="width:100%">' +
     '<div class="suggestions hud-sm hidden" id="route-sug"></div></span>' +
     (carrier
       ? '<span class="mono" style="flex:1;min-width:5rem;align-self:center">500 al por salto</span>'
-      : '<input id="route-range" type="number" min="5" max="500" step="0.1" value="' + esc(range) +
-        '" aria-label="Alcance de salto en años luz" style="flex:1;min-width:5rem">') +
+      : '<span style="flex:1;min-width:5rem;display:block">' +
+        '<label for="route-range" class="dim" style="display:block;font-size:.8125rem;margin-bottom:.25rem">Alcance de tu nave en al</label>' +
+        '<input id="route-range" type="number" min="5" max="500" step="0.1" value="' + esc(range) +
+        '" aria-label="Alcance de tu nave en años luz" style="border:2px solid #9a9a9a;width:100%"></span>') +
     '<button type="button" class="btn-accent hud-sm" data-act="route-calc">Calcular ruta</button></div>' +
-    '<p class="dim">' + (carrier
-      ? 'Busca sistemas intermedios a menos de 500 al entre sí, para programar cada salto del carguero.'
-      : 'El número es el alcance de tu nave en años luz.') + '</p>';
+    (carrier
+      ? '<p class="dim">Busca sistemas intermedios a menos de 500 al entre sí, para programar cada salto del carguero.</p>'
+      : '');
   if (r && r.from === data.name) {
     if (r.straight) {
       inner += '<p><b>Distancia en línea recta: ' + fmt(r.straight, 1) + ' al.</b> ' +
