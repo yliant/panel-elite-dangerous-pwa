@@ -219,7 +219,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v38</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v39</footer>
 </main>
 
 <script>
@@ -806,7 +806,7 @@ function nearbyHtml(data) {
       '<span class="mono dim">' + fmt(x.distance, 1) + ' al</span></button>' +
       '<p class="dim">' + esc(meta.join(" · ")) + '</p><p class="dim">' + esc(counts) + "</p></div>";
   }).join("") + "</div>";
-  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, "grey", inner);
+  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, null, inner, "grey");
 }
 
 
@@ -1047,7 +1047,7 @@ function render() {
   /* Filtro por servicio, justo encima de CANTIDAD DE ESTRELLES */
   var f = activeFilter();
   var filterMatches = f ? stations.filter(f.test).length : 0;
-  html += '<div class="filter"><p class="lbl">Filtrar estaciones y asentamientos por servicio:</p>' +
+  var filterInner = '<div class="filter">' +
     '<div class="chips">' + serviceFilters().map(function (sf) {
       var count = stations.filter(sf.test).length;
       var sel = state.serviceFilter === sf.key;
@@ -1057,13 +1057,15 @@ function render() {
         esc(sf.label) + ' <span class="n mono">' + count + "</span></button>";
     }).join("") + "</div>";
   if (f) {
-    html += '<p class="filter-result"><span>● ' + (filterMatches > 0
+    filterInner += '<p class="filter-result"><span>● ' + (filterMatches > 0
       ? filterMatches + (filterMatches === 1 ? " sitio" : " sitios") + " con " + esc(f.label) +
         ", resaltado" + (filterMatches === 1 ? "" : "s") + " en azul en los desplegables."
       : "Ningún sitio de este sistema tiene " + esc(f.label) + ".") + "</span>" +
       '<button type="button" class="hud-sm" data-act="clear-filter">Quitar filtro</button></p>';
   }
-  html += "</div>";
+  filterInner += "</div>";
+  html += collapsible("filtro", "Filtrar estaciones y asentamientos por servicio",
+    f ? f.label : "24 servicios", !!f, f ? filterMatches + " sitios" : null, filterInner, "cyan");
 
   if (stars.length > 0) {
     html += collapsible("estrellas", "Cantidad de estrelles", String(stars.length), false, null, bodyCards(stars));
