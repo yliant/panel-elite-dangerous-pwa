@@ -224,7 +224,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v47</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v52</footer>
 </main>
 
 <script>
@@ -995,7 +995,6 @@ function render() {
   };
 
   var html = "";
-  html += nearbyHtml(data);
   html += '<section class="fuel hud' + (scoopable.length ? "" : " no") + '">';
   html += '<div class="sys-head"><h1>' + esc(data.name) + "</h1>" +
     '<button type="button" class="btn-ghost hud-sm" data-act="refresh"' + (state.loading ? " disabled" : "") + ">" +
@@ -1094,6 +1093,7 @@ function render() {
   html += stationSection("puertos", "Puertos planetarios", data.planetaryPorts,
     state.serviceFilter ? "Ningún puerto planetario con ese servicio." : "Sin puertos planetarios en este sistema.");
 
+  html += nearbyHtml(data);
   html += routeHtml(data);
 
   /* Exobiología: guía fija, tras Puertos planetarios */
