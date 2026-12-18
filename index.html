@@ -827,10 +827,10 @@ function calcRoute(from, dest, range) {
               }).catch(function () {});
             })(names.slice(i, i + 40));
           }
-        } else if (++tries < 30) setTimeout(poll, 3000);
+        } else if (++tries < 100) setTimeout(poll, 3000);
         else { state.route.status = "error"; render(); }
       }).catch(function () {
-        if (++tries < 30) setTimeout(poll, 3000);
+        if (++tries < 100) setTimeout(poll, 3000);
         else { state.route.status = "error"; render(); }
       });
     };
