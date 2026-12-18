@@ -1345,7 +1345,6 @@ document.addEventListener("click", function (e) {
     if (!dest) { setNotice("Escribe el sistema destino."); return; }
     try { localStorage.setItem("panel-ed-range", range); } catch (e) {}
     calcRoute(state.data.name, dest, range);
-  }
   } else if (act === "refresh") refresh();
   else if (act === "section") {
     var key = btn.getAttribute("data-key");
