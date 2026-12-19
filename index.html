@@ -225,7 +225,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v66</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v67</footer>
 </main>
 
 <script>
@@ -1224,7 +1224,7 @@ function render() {
     '<p>Con primer registro, el total cobrado es varias veces ese valor.</p>' +
     '<h3>Rangos</h3><p>Directionless → Mostly Directionless (1,5 M) → Compiler (5,3 M) → Collector (12,8 M) → Cataloguer (32 M) → Taxonomist (65 M) → Ecologist (125,7 M) → Geneticist (216 M) → <b>Elite (432 M)</b>, y de ahí Elite I a V.</p>' +
     '</div>';
-  html += collapsible("exobiologia", "Exobiología", exoCandidates.length ? exoCandidates.length + (exoCandidates.length === 1 ? " candidato" : " candidatos") : "sin candidatos", false, null, exoInner, "green white-title");
+  html += collapsible("exobiologia", "Exobiología", exoCandidates.length ? exoCandidates.length + (exoCandidates.length === 1 ? " lugar útil" : " lugares útiles") : "sin lugares útiles", false, null, exoInner, "green white-title");
 
   /* Minería: anillos del sistema + guía, tras Exobiología */
   var ringRows = [];
@@ -1272,7 +1272,7 @@ function render() {
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
-  html += collapsible("mineria", "Minería", ringRows.length ? ringRows.length + (ringRows.length === 1 ? " anillo" : " anillos") : "sin anillos", false, null, minInner, "green white-title");
+  html += collapsible("mineria", "Minería", ringRows.length ? ringRows.length + (ringRows.length === 1 ? " lugar útil" : " lugares útiles") : "sin lugares útiles", false, null, minInner, "green white-title");
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
