@@ -228,7 +228,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v72</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v73</footer>
 </main>
 
 <script>
@@ -1061,8 +1061,8 @@ function tritiumHtml(data) {
           : mins < 1440 ? " · dato de hace " + Math.round(mins / 60) + " h"
           : " · dato de hace " + Math.round(mins / 1440) + " días";
       }
-      return '<li><b>' + esc(r.stationName) + '</b> (' + esc(r.systemName) + ') · a ' +
-        fmt(d, 1) + ' al · <b>' + nf0.format(r.buyPrice) + ' Cr/t</b> · suministro ' +
+      return '<li><b style="color:#35c4e8">' + esc(r.stationName) + '</b> (<span style="color:#3ddc84">' + esc(r.systemName) + '</span>) · a ' +
+        fmt(d, 1) + ' al · <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b> · suministro ' +
         nf0.format(r.stock) + ' t' + when + '</li>';
     }).join("") + '</ul>';
   }
