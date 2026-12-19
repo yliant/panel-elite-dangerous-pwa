@@ -124,6 +124,8 @@
   .sec-btn.filter-title .ft2{display:block;width:100%;text-align:center;font-size:4.4vw;letter-spacing:0}
   .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
   .exo.gold h3,.exo.gold th{color:#f5c542}
+  .sys-box{border:2px solid #3ddc84;padding:.75rem;margin-bottom:.75rem}
+  .sys-box h3{margin-top:0}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
   .exo h3{margin:1rem 0 .25rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.15em;color:#3ddc84}
   .exo h3:first-child{margin-top:0}
@@ -225,7 +227,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v68</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v69</footer>
 </main>
 
 <script>
@@ -1174,7 +1176,7 @@ function render() {
   var exoCandidates = planets.filter(function (b) {
     return b.isLandable && b.atmosphere && /thin/i.test(b.atmosphere);
   }).sort(byDistance);
-  var exoSystem = '<h3>Planetas candidatos en ' + esc(data.name) + '</h3>' +
+  var exoSystem = '<div class="sys-box"><h3>Planetas candidatos en ' + esc(data.name) + '</h3>' +
     (exoCandidates.length
       ? '<p>Aterrizables con atmósfera tenue: mapea con el DSS para confirmar señales biológicas.</p><ul>' +
         exoCandidates.map(function (b) {
@@ -1183,7 +1185,7 @@ function render() {
             (b.surfaceTemperature !== null ? ' · ' + nf0.format(b.surfaceTemperature) + ' K' : '') +
             ' · a ' + dist(b.distanceToArrival) + '</li>';
         }).join("") + '</ul>'
-      : '<p>Sin planetas candidatos en este sistema: ninguno aterrizable con atmósfera tenue.</p>');
+      : '<p>Sin planetas candidatos en este sistema: ninguno aterrizable con atmósfera tenue.</p>') + '</div>';
   var exoInner = '<div class="exo">' + exoSystem +
     '<h3>Qué es</h3><p>Recoger muestras de formas de vida alienígenas a pie con el muestreador genético del traje <b>Artemis</b> y venderlas en <b>Vista Genomics</b>. Así subes el rango de Exobiólogo.</p>' +
     '<h3>Equipo</h3><ul>' +
