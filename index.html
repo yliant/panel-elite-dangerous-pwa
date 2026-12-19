@@ -228,7 +228,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v73</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v74</footer>
 </main>
 
 <script>
@@ -1061,13 +1061,17 @@ function tritiumHtml(data) {
           : mins < 1440 ? " · dato de hace " + Math.round(mins / 60) + " h"
           : " · dato de hace " + Math.round(mins / 1440) + " días";
       }
-      return '<li><b style="color:#35c4e8">' + esc(r.stationName) + '</b> (<span style="color:#3ddc84">' + esc(r.systemName) + '</span>) · a ' +
-        fmt(d, 1) + ' al · <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b> · suministro ' +
-        nf0.format(r.stock) + ' t' + when + '</li>';
+      return '<li style="margin-bottom:.6rem">' +
+        'Sistema: <span style="color:#3ddc84">' + esc(r.systemName) + '</span><br>' +
+        'Estación: <b style="color:#35c4e8">' + esc(r.stationName) + '</b><br>' +
+        'Distancia: ' + fmt(d, 1) + ' al<br>' +
+        'Precio: <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b><br>' +
+        'Suministro: ' + nf0.format(r.stock) + ' t<br>' +
+        'Dato: ' + (when ? when.replace(' · dato de hace ', 'hace ') : '—') + '</li>';
     }).join("") + '</ul>';
   }
   return '<section class="collapsible"><div class="exo"><div class="sys-box">' +
-    '<h3>Tritio más cercano a este sistema<span style="display:block;text-align:center">(precio · distancia)</span></h3>' + inner +
+    '<h3>Tritio más cercano a ' + esc(data.name) + '<span style="display:block;text-align:center">(precio · distancia)</span></h3>' + inner +
     '</div></div></section>';
 }
 
