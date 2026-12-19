@@ -228,7 +228,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v70</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v71</footer>
 </main>
 
 <script>
@@ -518,7 +518,8 @@ var SERVICE_FILTERS = [
 /* ---------- Estado ---------- */
 var state = {
   selected: null, data: null, loading: false, error: false,
-  serviceFilter: null, openSections: {}, openBodies: {}, recents: [], nearby: null, nearbyFor: null, route: null
+  serviceFilter: null, openSections: {}, openBodies: {}, recents: [], nearby: null, nearbyFor: null, route: null,
+  tritium: null, tritiumFor: null, tritiumError: false
 };
 var inputEl = document.getElementById("sistema");
 var sugEl = document.getElementById("suggestions");
@@ -1016,6 +1017,60 @@ function routeHtml(data) {
     false, null, inner, "gold");
 }
 
+/* ---------- Tritio más cercano (mercados en vivo) ---------- */
+function fetchTritium(name) {
+  if (state.tritiumFor === name) return;
+  state.tritiumFor = name; state.tritium = null; state.tritiumError = false;
+  var url = "https://api.ardent-insight.com/v2/system/name/" + encodeURIComponent(name) +
+    "/commodity/name/tritium/nearby/exports?maxDistance=100&maxDaysAgo=7";
+  fetch(url, { headers: { accept: "application/json" } })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (rows) {
+      if (state.tritiumFor !== name) return;
+      state.tritium = (Array.isArray(rows) ? rows : [])
+        .filter(function (r) { return r.stock > 0 && r.buyPrice > 0; })
+        .sort(function (a, b) { return a.buyPrice - b.buyPrice || a.distance - b.distance; })
+        .slice(0, 3);
+      render();
+    })
+    .catch(function () {
+      if (state.tritiumFor !== name) return;
+      state.tritiumError = true; render();
+    });
+}
+function tritiumHtml(data) {
+  fetchTritium(data.name);
+  var inner;
+  if (state.tritiumError) {
+    inner = '<p>No se ha podido consultar el tritio cercano. Vuelve a cargar el sistema.</p>';
+  } else if (!state.tritium) {
+    inner = '<p>Esta consulta puede tardar un minuto…</p>';
+  } else if (!state.tritium.length) {
+    inner = '<p>Sin tritio a la venta en 100 al con datos de la última semana.</p>';
+  } else {
+    inner = '<ul>' + state.tritium.map(function (r) {
+      var d = r.distance;
+      if (data.coords && r.systemX !== null && r.systemX !== undefined) {
+        var dx = r.systemX - data.coords.x, dy = r.systemY - data.coords.y, dz = r.systemZ - data.coords.z;
+        d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      }
+      var when = "";
+      if (r.updatedAt) {
+        var mins = Math.max(0, Math.round((Date.now() - new Date(r.updatedAt).getTime()) / 60000));
+        when = mins < 60 ? " · dato de hace " + mins + " min"
+          : mins < 1440 ? " · dato de hace " + Math.round(mins / 60) + " h"
+          : " · dato de hace " + Math.round(mins / 1440) + " días";
+      }
+      return '<li><b>' + esc(r.stationName) + '</b> (' + esc(r.systemName) + ') · a ' +
+        fmt(d, 1) + ' al · <b>' + nf0.format(r.buyPrice) + ' Cr/t</b> · suministro ' +
+        nf0.format(r.stock) + ' t' + when + '</li>';
+    }).join("") + '</ul>';
+  }
+  return '<section class="collapsible"><div class="exo"><div class="sys-box">' +
+    '<h3>Tritio más cercano a este sistema (precio · distancia)</h3>' + inner +
+    '</div></div></section>';
+}
+
 function render() {
   renderRecents();
   var data = state.data;
@@ -1172,6 +1227,8 @@ function render() {
 
   html += nearbyHtml(data);
   html += routeHtml(data);
+
+  html += tritiumHtml(data);
 
   /* Exobiología: candidatos del sistema + guía, tras Puertos planetarios */
   var exoCandidates = planets.filter(function (b) {
