@@ -126,6 +126,7 @@
   .exo.gold h3,.exo.gold th{color:#f5c542}
   .sys-box{border:2px solid #3ddc84;padding:.75rem;margin-bottom:.75rem}
   .sys-box h3{margin-top:0}
+  .sys-box.yellow{border-color:#f5c542}
   .exo{border:1px solid var(--border);background:var(--surface);padding:.75rem;font-size:.9375rem;line-height:1.55}
   .exo h3{margin:1rem 0 .25rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.15em;color:#3ddc84}
   .exo h3:first-child{margin-top:0}
@@ -227,7 +228,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v69</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v70</footer>
 </main>
 
 <script>
@@ -1234,7 +1235,7 @@ function render() {
     b.rings.forEach(function (r) { ringRows.push({ body: b, ring: r }); });
   });
   ringRows.sort(function (a, b2) { return byDistance(a.body, b2.body); });
-  var minSystem = '<h3>Anillos en ' + esc(data.name) + '</h3>' +
+  var minSystem = '<div class="sys-box yellow"><h3>Anillos en ' + esc(data.name) + '</h3>' +
     (ringRows.length
       ? '<ul>' + ringRows.map(function (x) {
           var reserves = x.body.reserveLevel && x.body.reserveLevel !== "None"
@@ -1244,7 +1245,7 @@ function render() {
             esc(tr(x.ring.type)) + ' · reservas ' + esc(reserves.toLowerCase()) +
             ' · a ' + dist(x.body.distanceToArrival) + '</li>';
         }).join("") + '</ul>'
-      : '<p>Sin anillos en este sistema.</p>');
+      : '<p>Sin anillos en este sistema.</p>') + '</div>';
   var minInner = '<div class="exo gold">' + minSystem +
     '<h3>Qué es</h3><p>Extraer minerales de asteroides en anillos planetarios y venderlos. Hay cuatro formas: <b>láser</b> (superficie), <b>abrasión</b> (depósitos superficiales), <b>misiles de desplazamiento</b> (depósitos subterráneos) y <b>cargas sísmicas</b> (núcleo del asteroide).</p>' +
     '<h3>Equipo</h3><ul>' +
