@@ -120,6 +120,8 @@
   .sec-btn.small{font-size:.72rem;letter-spacing:.04em}
   .sec-btn.small .title{flex-wrap:nowrap;white-space:nowrap}
   .sec-btn.filter-title .title{flex:1;justify-content:center;text-align:center}
+  .sec-btn.tritio-title .title{flex:1;justify-content:center;text-align:center}
+  .sec-btn.tritio-title .trit-sub{display:block;width:100%;text-align:center;color:#f5c542;font-size:.875rem;font-weight:400}
   .sec-btn.filter-title .ft1{display:block;width:100%;font-size:4.4vw;letter-spacing:0;white-space:nowrap}
   .sec-btn.filter-title .ft2{display:block;width:100%;text-align:center;font-size:4.4vw;letter-spacing:0}
   .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
@@ -228,7 +230,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v74</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v75</footer>
 </main>
 
 <script>
@@ -1070,9 +1072,11 @@ function tritiumHtml(data) {
         'Dato: ' + (when ? when.replace(' · dato de hace ', 'hace ') : '—') + '</li>';
     }).join("") + '</ul>';
   }
-  return '<section class="collapsible"><div class="exo"><div class="sys-box">' +
-    '<h3>Tritio más cercano a ' + esc(data.name) + '<span style="display:block;text-align:center">(precio · distancia)</span></h3>' + inner +
-    '</div></div></section>';
+  return collapsible("tritio",
+    'Tritio más cercano<span class="trit-sub">(desde ' + esc(data.name) + ')</span>',
+    "", false, null,
+    '<div class="exo"><div class="sys-box">' + inner + '</div></div>',
+    "green tritio-title");
 }
 
 function render() {
