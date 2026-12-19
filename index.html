@@ -225,7 +225,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v65</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v66</footer>
 </main>
 
 <script>
@@ -1170,8 +1170,21 @@ function render() {
   html += nearbyHtml(data);
   html += routeHtml(data);
 
-  /* Exobiología: guía fija, tras Puertos planetarios */
-  var exoInner = '<div class="exo">' +
+  /* Exobiología: candidatos del sistema + guía, tras Puertos planetarios */
+  var exoCandidates = planets.filter(function (b) {
+    return b.isLandable && b.atmosphere && /thin/i.test(b.atmosphere);
+  }).sort(byDistance);
+  var exoSystem = '<h3>Planetas candidatos en ' + esc(data.name) + '</h3>' +
+    (exoCandidates.length
+      ? '<p>Aterrizables con atmósfera tenue: mapea con el DSS para confirmar señales biológicas.</p><ul>' +
+        exoCandidates.map(function (b) {
+          return '<li><b>' + esc(b.name) + '</b> · ' + esc(trAtmosphere(b.atmosphere)) +
+            (b.gravity !== null ? ' · gravedad ' + fmt(b.gravity) + ' g' : '') +
+            (b.surfaceTemperature !== null ? ' · ' + nf0.format(b.surfaceTemperature) + ' K' : '') +
+            ' · a ' + dist(b.distanceToArrival) + '</li>';
+        }).join("") + '</ul>'
+      : '<p>Sin planetas candidatos en este sistema: ninguno aterrizable con atmósfera tenue.</p>');
+  var exoInner = '<div class="exo">' + exoSystem +
     '<h3>Qué es</h3><p>Recoger muestras de formas de vida alienígenas a pie con el muestreador genético del traje <b>Artemis</b> y venderlas en <b>Vista Genomics</b>. Así subes el rango de Exobiólogo.</p>' +
     '<h3>Equipo</h3><ul>' +
     '<li>Traje <b>Artemis</b> (único con muestreador genético; se compra en Pioneer Supplies).</li>' +
@@ -1211,10 +1224,26 @@ function render() {
     '<p>Con primer registro, el total cobrado es varias veces ese valor.</p>' +
     '<h3>Rangos</h3><p>Directionless → Mostly Directionless (1,5 M) → Compiler (5,3 M) → Collector (12,8 M) → Cataloguer (32 M) → Taxonomist (65 M) → Ecologist (125,7 M) → Geneticist (216 M) → <b>Elite (432 M)</b>, y de ahí Elite I a V.</p>' +
     '</div>';
-  html += collapsible("exobiologia", "Exobiología", "guía", false, null, exoInner, "green white-title");
+  html += collapsible("exobiologia", "Exobiología", exoCandidates.length ? exoCandidates.length + (exoCandidates.length === 1 ? " candidato" : " candidatos") : "sin candidatos", false, null, exoInner, "green white-title");
 
-  /* Minería: guía fija, tras Exobiología */
-  var minInner = '<div class="exo gold">' +
+  /* Minería: anillos del sistema + guía, tras Exobiología */
+  var ringRows = [];
+  data.bodies.forEach(function (b) {
+    b.rings.forEach(function (r) { ringRows.push({ body: b, ring: r }); });
+  });
+  ringRows.sort(function (a, b2) { return byDistance(a.body, b2.body); });
+  var minSystem = '<h3>Anillos en ' + esc(data.name) + '</h3>' +
+    (ringRows.length
+      ? '<ul>' + ringRows.map(function (x) {
+          var reserves = x.body.reserveLevel && x.body.reserveLevel !== "None"
+            ? tr(x.body.reserveLevel)
+            : (data.information && data.information.reserve ? tr(data.information.reserve) : "—");
+          return '<li><b>' + esc(x.ring.name) + '</b> (' + esc(x.body.name) + ') · ' +
+            esc(tr(x.ring.type)) + ' · reservas ' + esc(reserves.toLowerCase()) +
+            ' · a ' + dist(x.body.distanceToArrival) + '</li>';
+        }).join("") + '</ul>'
+      : '<p>Sin anillos en este sistema.</p>');
+  var minInner = '<div class="exo gold">' + minSystem +
     '<h3>Qué es</h3><p>Extraer minerales de asteroides en anillos planetarios y venderlos. Hay cuatro formas: <b>láser</b> (superficie), <b>abrasión</b> (depósitos superficiales), <b>misiles de desplazamiento</b> (depósitos subterráneos) y <b>cargas sísmicas</b> (núcleo del asteroide).</p>' +
     '<h3>Equipo</h3><ul>' +
     '<li>Láseres de minería (clase 2 rinden mucho más) y refinería con tolvas suficientes.</li>' +
@@ -1243,7 +1272,7 @@ function render() {
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
-  html += collapsible("mineria", "Minería", "guía", false, null, minInner, "green white-title");
+  html += collapsible("mineria", "Minería", ringRows.length ? ringRows.length + (ringRows.length === 1 ? " anillo" : " anillos") : "sin anillos", false, null, minInner, "green white-title");
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
