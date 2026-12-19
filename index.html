@@ -121,7 +121,8 @@
   .sec-btn.small .title{flex-wrap:nowrap;white-space:nowrap}
   .sec-btn.filter-title .title{flex:1;justify-content:center;text-align:center}
   .sec-btn.tritio-title .title{flex:1;justify-content:center;text-align:center}
-  .sec-btn.tritio-title .trit-sub{display:block;width:100%;text-align:center;color:#f5c542;font-size:.875rem;font-weight:400}
+  .sec-btn.tritio-title .trit-sub{display:block;width:100%;text-align:center;color:var(--dim);font-size:.875rem;font-weight:400}
+  .sec-btn.center-count .count{display:block;width:100%;text-align:center;color:var(--dim)}
   .sec-btn.filter-title .ft1{display:block;width:100%;font-size:4.4vw;letter-spacing:0;white-space:nowrap}
   .sec-btn.filter-title .ft2{display:block;width:100%;text-align:center;font-size:4.4vw;letter-spacing:0}
   .exo.cyan h3,.exo.cyan th{color:var(--cyan)}
@@ -230,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v75</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v76</footer>
 </main>
 
 <script>
@@ -818,7 +819,7 @@ function nearbyHtml(data) {
       '<span class="mono dim">' + fmt(x.distance, 1) + ' al</span></button>' +
       '<p class="dim">' + esc(meta.join(" · ")) + '</p><p class="dim">' + esc(counts) + "</p></div>";
   }).join("") + "</div>";
-  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, null, inner, "gold");
+  return collapsible("cercanos", "Sistemas cercanos", list ? list.length + " a 50 al" : "…", false, null, inner, "gold center-count");
 }
 
 
@@ -1016,7 +1017,7 @@ function routeHtml(data) {
   }
   return collapsible("ruta", "Ruta a otro sistema",
     r && r.from === data.name && r.jumps ? (r.jumps.length - 1) + " saltos a " + r.dest : "desde " + data.name,
-    false, null, inner, "gold");
+    false, null, inner, "gold center-count");
 }
 
 /* ---------- Tritio más cercano (mercados en vivo) ---------- */
