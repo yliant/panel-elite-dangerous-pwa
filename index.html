@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v82</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v83</footer>
 </main>
 
 <script>
@@ -1046,23 +1046,32 @@ function fetchTritium(name) {
 function fetchMercados(name) {
   if (state.mercadosFor === name) return;
   state.mercadosFor = name; state.mercados = null; state.mercadosError = false;
-  var url = "https://api.ardent-insight.com/v2/system/name/" + encodeURIComponent(name) +
-    "/commodity/name/tritium/nearby/exports?maxDistance=100&maxDaysAgo=7";
-  fetch(url, { headers: { accept: "application/json" } })
-    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
-    .then(function (rows) {
+  (async function () {
+    try {
+      var sph = await (await fetch("https://www.edsm.net/api-v1/sphere-systems?systemName=" +
+        encodeURIComponent(name) + "&radius=100")).json();
+      var systems = (Array.isArray(sph) ? sph : []).slice()
+        .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 25);
+      var found = [];
+      for (var i = 0; i < systems.length && found.length < 5; i++) {
+        if (state.mercadosFor !== name) return;
+        var sys = systems[i];
+        var st = await (await fetch("https://www.edsm.net/api-system-v1/stations?systemName=" +
+          encodeURIComponent(sys.name))).json();
+        var stations = ((st && st.stations) || []).filter(function (x) { return x.marketId; });
+        for (var j = 0; j < stations.length && found.length < 5; j++) {
+          var mk = await (await fetch("https://www.edsm.net/api-system-v1/stations/market?marketId=" +
+            stations[j].marketId)).json();
+          var tri = ((mk && mk.commodities) || []).filter(function (c) { return c.id === "tritium" && c.stock > 0 && c.buyPrice > 0; })[0];
+          if (tri) found.push({ stationName: stations[j].name, systemName: sys.name,
+            _dist: sys.distance, buyPrice: tri.buyPrice, stock: tri.stock });
+        }
+      }
       if (state.mercadosFor !== name) return;
-      var list = (Array.isArray(rows) ? rows : []).filter(function (r) { return r.stock > 0 && r.buyPrice > 0; });
-      list.forEach(function (r) {
-        if (state.data && state.data.coords && r.systemX !== null && r.systemX !== undefined) {
-          var dx = r.systemX - state.data.coords.x, dy = r.systemY - state.data.coords.y, dz = r.systemZ - state.data.coords.z;
-          r._dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        } else r._dist = r.distance;
-      });
-      state.mercados = list.sort(function (a, b) { return a._dist - b._dist; }).slice(0, 5);
+      state.mercados = found.sort(function (a, b) { return a._dist - b._dist; }).slice(0, 5);
       render();
-    })
-    .catch(function () { if (state.mercadosFor === name) { state.mercadosError = true; render(); } });
+    } catch (e) { if (state.mercadosFor === name) { state.mercadosError = true; render(); } }
+  })();
 }
 function mercadosHtml(data) {
   fetchMercados(data.name);
