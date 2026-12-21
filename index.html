@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v89</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v90</footer>
 </main>
 
 <script>
@@ -1051,9 +1051,9 @@ function fetchMercados(name) {
       var sph = await (await fetch("https://www.edsm.net/api-v1/sphere-systems?systemName=" +
         encodeURIComponent(name) + "&radius=100")).json();
       var systems = (Array.isArray(sph) ? sph : []).slice()
-        .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 25);
+        .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 40);
       var found = [];
-      for (var i = 0; i < systems.length && found.length < 5; i++) {
+      for (var i = 0; i < systems.length; i++) {
         if (state.mercadosFor !== name) return;
         var sys = systems[i];
         var st = await fetch("https://www.edsm.net/api-system-v1/stations?systemName=" +
@@ -1070,14 +1070,14 @@ function fetchMercados(name) {
             .then(function (r) { return r.json(); }).catch(function () { return null; });
         }));
         markets.forEach(function (mk, j) {
-          if (found.length >= 5 || !mk) return;
+          if (!mk) return;
           var tri = ((mk.commodities) || []).filter(function (c) { return c.id === "tritium" && c.stock > 0 && c.buyPrice > 0; })[0];
           if (tri) found.push({ stationName: stations[j].name, systemName: sys.name,
             _dist: sys.distance, buyPrice: tri.buyPrice, stock: tri.stock });
         });
       }
       if (state.mercadosFor !== name) return;
-      state.mercados = found.sort(function (a, b) { return a._dist - b._dist; }).slice(0, 5);
+      state.mercados = found.sort(function (a, b) { return a.buyPrice - b.buyPrice || a._dist - b._dist; }).slice(0, 5);
       render();
     } catch (e) { if (state.mercadosFor === name) { state.mercadosError = true; render(); } }
   })();
