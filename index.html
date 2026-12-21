@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v92</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v93</footer>
 </main>
 
 <script>
@@ -1048,9 +1048,9 @@ function fetchMercados(name) {
   state.mercadosFor = name; state.mercados = null; state.mercadosError = false; state.mercadosLoading = true;
   (async function () {
     try {
-      var sph = await (await fetch("https://www.edsm.net/api-v1/sphere-systems?systemName=" +
-        encodeURIComponent(name) + "&radius=100")).json();
-      var all = (Array.isArray(sph) ? sph : []).slice()
+      var sph = await (await fetch("https://www.edsm.net/api-v1/cube-systems?systemName=" +
+        encodeURIComponent(name) + "&size=500")).json();
+      var all = (Array.isArray(sph) ? sph : []).filter(function (x) { return x.distance <= 500; })
         .sort(function (a, b) { return a.distance - b.distance; });
       var systems = all;
       if (all.length > 60) {
@@ -1101,7 +1101,7 @@ function mercadosHtml(data) {
   var inner;
   if (state.mercadosError) inner = '<p class="sec-empty">La página de consulta está caída.</p>';
   else if (!state.mercados) inner = '<p class="sec-empty">Consultando mercados…</p>';
-  else if (!state.mercados.length) inner = '<p class="sec-empty">Sin tritio a la venta en 100 al.</p>';
+  else if (!state.mercados.length) inner = '<p class="sec-empty">Sin tritio a la venta en 500 al.</p>';
   else inner = '<div class="cards">' + state.mercados.map(function (r) {
     return '<div class="card hud-sm"><p>Sistema: <span style="color:#3ddc84">' + esc(r.systemName) + '</span></p>' +
       '<p>Estación: <b style="color:#35c4e8">' + esc(r.stationName) + '</b></p>' +
@@ -1109,11 +1109,11 @@ function mercadosHtml(data) {
       '<p>Precio: <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b></p>' +
       '<p class="dim">Suministro: ' + nf0.format(r.stock) + ' t</p></div>';
   }).join("") + '</div>';
-  inner = '<p class="sec-empty">Búsqueda hasta 100 al desde ' + esc(data.name) + '</p>' + inner;
+  inner = '<p class="sec-empty">Búsqueda hasta 500 al desde ' + esc(data.name) + '</p>' + inner;
   if (state.mercadosLoading && state.mercados && state.mercados.length)
     inner += '<p class="sec-empty">Buscando el precio más barato…</p>';
   return collapsible("mercados", "Mercados de tritio cercanos",
-    state.mercados ? state.mercados.length + " a 100 al" : "…", false, null, inner, "green center-count");
+    state.mercados ? state.mercados.length + " a 500 al" : "…", false, null, inner, "green center-count");
 }
 
 function tritiumHtml(data) {
@@ -1124,7 +1124,7 @@ function tritiumHtml(data) {
   } else if (!state.tritium) {
     inner = '<p>Esta consulta puede tardar un minuto…</p>';
   } else if (!state.tritium.length) {
-    inner = '<p>Sin tritio a la venta en 100 al.</p>';
+    inner = '<p>Sin tritio a la venta en 500 al.</p>';
   } else {
     inner = '<ul>' + state.tritium.map(function (r) {
       var d = r.distance;
