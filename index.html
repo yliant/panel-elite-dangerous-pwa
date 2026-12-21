@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v91</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v92</footer>
 </main>
 
 <script>
@@ -1050,8 +1050,13 @@ function fetchMercados(name) {
     try {
       var sph = await (await fetch("https://www.edsm.net/api-v1/sphere-systems?systemName=" +
         encodeURIComponent(name) + "&radius=100")).json();
-      var systems = (Array.isArray(sph) ? sph : []).slice()
-        .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 40);
+      var all = (Array.isArray(sph) ? sph : []).slice()
+        .sort(function (a, b) { return a.distance - b.distance; });
+      var systems = all;
+      if (all.length > 60) {
+        systems = [];
+        for (var k = 0; k < 60; k++) systems.push(all[Math.floor(k * all.length / 60)]);
+      }
       var found = [];
       for (var b = 0; b < systems.length; b += 5) {
         if (state.mercadosFor !== name) return;
