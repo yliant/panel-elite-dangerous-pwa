@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v98</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v99</footer>
 </main>
 
 <script>
@@ -1054,8 +1054,9 @@ function fetchMercados(name) {
         .sort(function (a, b) { return a.distance - b.distance; });
       var systems = all;
       if (all.length > 60) {
-        systems = [];
-        for (var k = 0; k < 60; k++) systems.push(all[Math.floor(k * all.length / 60)]);
+        systems = all.slice(0, 30);
+        var rest = all.slice(30);
+        for (var k = 0; k < 30; k++) systems.push(rest[Math.floor(k * rest.length / 30)]);
       }
       var found = [];
       for (var b = 0; b < systems.length; b += 5) {
