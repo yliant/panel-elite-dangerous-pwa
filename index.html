@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v77</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v78</footer>
 </main>
 
 <script>
@@ -522,7 +522,7 @@ var SERVICE_FILTERS = [
 var state = {
   selected: null, data: null, loading: false, error: false,
   serviceFilter: null, openSections: {}, openBodies: {}, recents: [], nearby: null, nearbyFor: null, route: null,
-  tritium: null, tritiumFor: null, tritiumError: false
+  tritium: null, tritiumFor: null, tritiumError: false, exoNearby: null, exoNearbyFor: null
 };
 var inputEl = document.getElementById("sistema");
 var sugEl = document.getElementById("suggestions");
@@ -1026,26 +1026,30 @@ function fetchTritium(name) {
   state.tritiumFor = name; state.tritium = null; state.tritiumError = false;
   var url = "https://api.ardent-insight.com/v2/system/name/" + encodeURIComponent(name) +
     "/commodity/name/tritium/nearby/exports?maxDistance=100&maxDaysAgo=7";
-  fetch(url, { headers: { accept: "application/json" } })
-    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
-    .then(function (rows) {
-      if (state.tritiumFor !== name) return;
-      state.tritium = (Array.isArray(rows) ? rows : [])
-        .filter(function (r) { return r.stock > 0 && r.buyPrice > 0; })
-        .sort(function (a, b) { return a.buyPrice - b.buyPrice || a.distance - b.distance; })
-        .slice(0, 3);
-      render();
-    })
-    .catch(function () {
-      if (state.tritiumFor !== name) return;
-      state.tritiumError = true; render();
-    });
+  var intento = function (n) {
+    fetch(url, { headers: { accept: "application/json" } })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (rows) {
+        if (state.tritiumFor !== name) return;
+        state.tritium = (Array.isArray(rows) ? rows : [])
+          .filter(function (r) { return r.stock > 0 && r.buyPrice > 0; })
+          .sort(function (a, b) { return a.buyPrice - b.buyPrice || a.distance - b.distance; })
+          .slice(0, 3);
+        render();
+      })
+      .catch(function () {
+        if (state.tritiumFor !== name) return;
+        if (n < 3) setTimeout(function () { intento(n + 1); }, 4000);
+        else { state.tritiumError = true; render(); }
+      });
+  };
+  intento(1);
 }
 function tritiumHtml(data) {
   fetchTritium(data.name);
   var inner;
   if (state.tritiumError) {
-    inner = '<p>No se ha podido consultar el tritio cercano. Vuelve a cargar el sistema.</p>';
+    inner = '<p>La web de datos del tritio está fallando ahora. Se ha reintentado 3 veces; prueba más tarde.</p>';
   } else if (!state.tritium) {
     inner = '<p>Esta consulta puede tardar un minuto…</p>';
   } else if (!state.tritium.length) {
@@ -1239,6 +1243,50 @@ function render() {
 
   html += tritiumHtml(data);
 
+
+/* Exobiología: candidatos en sistemas cercanos (50 al), usando la lista de cercanos */
+function fetchExoNearby(name) {
+  if (state.exoNearbyFor === name) return;
+  if (!state.nearby) return; /* aún sin lista de cercanos; se reintentará al renderizar */
+  state.exoNearbyFor = name; state.exoNearby = null;
+  var lista = state.nearby.slice(0, 50);
+  var encontrados = [];
+  var i = 0;
+  var paso = function () {
+    if (state.exoNearbyFor !== name) return;
+    if (i >= lista.length || encontrados.length >= 10) {
+      state.exoNearby = encontrados; render(); return;
+    }
+    var lote = lista.slice(i, i + 3); i += 3;
+    Promise.allSettled(lote.map(function (x) {
+      return edsm("/api-system-v1/bodies?systemName=" + encodeURIComponent(x.name)).then(function (d) {
+        var cand = ((d && d.bodies) || []).filter(function (b) {
+          return b.isLandable && b.atmosphereType && /thin/i.test(b.atmosphere || "");
+        });
+        if (cand.length) encontrados.push({ name: x.name, distance: x.distance, cand: cand });
+      }).catch(function () {});
+    })).then(function () { setTimeout(paso, 400); });
+  };
+  paso();
+}
+function exoNearbyHtml(data) {
+  fetchExoNearby(data.name);
+  if (state.exoNearby === null && state.exoNearbyFor !== data.name && state.nearby)
+    return '<div class="sys-box"><h3>Candidatos en sistemas cercanos</h3><p>Consultando sistemas cercanos…</p></div>';
+  if (!state.exoNearby)
+    return '<div class="sys-box"><h3>Candidatos en sistemas cercanos</h3><p>Consultando sistemas cercanos…</p></div>';
+  if (!state.exoNearby.length)
+    return '<div class="sys-box"><h3>Candidatos en sistemas cercanos</h3><p>Sin candidatos en los sistemas conocidos a menos de 50 al.</p></div>';
+  return '<div class="sys-box"><h3>Candidatos en sistemas cercanos</h3>' +
+    state.exoNearby.map(function (x) {
+      return '<p><b style="color:#35c4e8">' + esc(x.name) + '</b> · ' + fmt(x.distance, 1) + ' al</p><ul>' +
+        x.cand.slice(0, 4).map(function (b) {
+          return '<li><b>' + esc(b.name) + '</b> · ' + esc(trAtmosphere(b.atmosphere || "")) +
+            (b.gravity ? ' · gravedad ' + fmt(b.gravity) + ' g' : '') + '</li>';
+        }).join("") + '</ul>';
+    }).join("") + '</div>';
+}
+
   /* Exobiología: candidatos del sistema + guía, tras Puertos planetarios */
   var exoCandidates = planets.filter(function (b) {
     return b.isLandable && b.atmosphere && /thin/i.test(b.atmosphere);
@@ -1253,7 +1301,7 @@ function render() {
             ' · a ' + dist(b.distanceToArrival) + '</li>';
         }).join("") + '</ul>'
       : '<p>Sin planetas candidatos en este sistema: ninguno aterrizable con atmósfera tenue.</p>') + '</div>';
-  var exoInner = '<div class="exo">' + exoSystem +
+  var exoInner = '<div class="exo">' + exoSystem + exoNearbyHtml(data) +
     '<h3>Qué es</h3><p>Recoger muestras de formas de vida alienígenas a pie con el muestreador genético del traje <b>Artemis</b> y venderlas en <b>Vista Genomics</b>. Así subes el rango de Exobiólogo.</p>' +
     '<h3>Equipo</h3><ul>' +
     '<li>Traje <b>Artemis</b> (único con muestreador genético; se compra en Pioneer Supplies).</li>' +
