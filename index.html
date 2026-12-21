@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v88</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v89</footer>
 </main>
 
 <script>
@@ -1089,8 +1089,8 @@ function mercadosHtml(data) {
   else if (!state.mercados) inner = '<p class="sec-empty">Consultando mercados…</p>';
   else if (!state.mercados.length) inner = '<p class="sec-empty">Sin tritio a la venta en 100 al.</p>';
   else inner = '<div class="cards">' + state.mercados.map(function (r) {
-    return '<div class="card hud-sm"><p>Estación: <b style="color:#35c4e8">' + esc(r.stationName) + '</b></p>' +
-      '<p>Sistema: <span style="color:#3ddc84">' + esc(r.systemName) + '</span></p>' +
+    return '<div class="card hud-sm"><p>Sistema: <span style="color:#3ddc84">' + esc(r.systemName) + '</span></p>' +
+      '<p>Estación: <b style="color:#35c4e8">' + esc(r.stationName) + '</b></p>' +
       '<p>Distancia: ' + fmt(r._dist, 1) + ' al</p>' +
       '<p>Precio: <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b></p>' +
       '<p class="dim">Suministro: ' + nf0.format(r.stock) + ' t</p></div>';
