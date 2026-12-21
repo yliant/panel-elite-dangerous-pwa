@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v84</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v85</footer>
 </main>
 
 <script>
@@ -1059,13 +1059,22 @@ function fetchMercados(name) {
         var st = await (await fetch("https://www.edsm.net/api-system-v1/stations?systemName=" +
           encodeURIComponent(sys.name))).json();
         var stations = ((st && st.stations) || []).filter(function (x) { return x.marketId; });
-        for (var j = 0; j < stations.length && found.length < 5; j++) {
-          var mk = await (await fetch("https://www.edsm.net/api-system-v1/stations/market?marketId=" +
-            stations[j].marketId)).json();
-          var tri = ((mk && mk.commodities) || []).filter(function (c) { return c.id === "tritium" && c.stock > 0 && c.buyPrice > 0; })[0];
+        stations.sort(function (a, b) {
+          var oa = /Starport|Outpost|Ocelus|Coriolis/i.test(a.type || "") ? 0 : 1;
+          var ob = /Starport|Outpost|Ocelus|Coriolis/i.test(b.type || "") ? 0 : 1;
+          return oa - ob;
+        });
+        stations = stations.slice(0, 12);
+        var markets = await Promise.all(stations.map(function (x) {
+          return fetch("https://www.edsm.net/api-system-v1/stations/market?marketId=" + x.marketId)
+            .then(function (r) { return r.json(); }).catch(function () { return null; });
+        }));
+        markets.forEach(function (mk, j) {
+          if (found.length >= 5 || !mk) return;
+          var tri = ((mk.commodities) || []).filter(function (c) { return c.id === "tritium" && c.stock > 0 && c.buyPrice > 0; })[0];
           if (tri) found.push({ stationName: stations[j].name, systemName: sys.name,
             _dist: sys.distance, buyPrice: tri.buyPrice, stock: tri.stock });
-        }
+        });
       }
       if (state.mercadosFor !== name) return;
       state.mercados = found.sort(function (a, b) { return a._dist - b._dist; }).slice(0, 5);
@@ -1088,7 +1097,7 @@ function mercadosHtml(data) {
   }).join("") + '</div>';
   inner = '<p class="sec-empty">Búsqueda hasta 100 al</p>' + inner;
   return collapsible("mercados", "Mercados de tritio cercanos",
-    state.mercados ? state.mercados.length + " a 100 al" : "…", false, null, inner, "gold center-count");
+    state.mercados ? state.mercados.length + " a 100 al" : "…", false, null, inner, "green center-count");
 }
 
 function tritiumHtml(data) {
@@ -1344,7 +1353,7 @@ function render() {
     '<p>Con primer registro, el total cobrado es varias veces ese valor.</p>' +
     '<h3>Rangos</h3><p>Directionless → Mostly Directionless (1,5 M) → Compiler (5,3 M) → Collector (12,8 M) → Cataloguer (32 M) → Taxonomist (65 M) → Ecologist (125,7 M) → Geneticist (216 M) → <b>Elite (432 M)</b>, y de ahí Elite I a V.</p>' +
     '</div>';
-  html += collapsible("exobiologia", "Exobiología", "", false, null, exoInner, "green white-title");
+  html += collapsible("exobiologia", "Exobiología", "", false, null, exoInner, "white");
 
   /* Minería: anillos del sistema + guía, tras Exobiología */
   var ringRows = [];
@@ -1392,7 +1401,7 @@ function render() {
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
-  html += collapsible("mineria", "Minería", "", false, null, minInner, "green white-title");
+  html += collapsible("mineria", "Minería", "", false, null, minInner, "white");
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
@@ -1427,7 +1436,7 @@ function render() {
     '<li>Las misiones de entrega y de minería suelen pagar mejor que el comercio libre al principio.</li>' +
     '<li>Con portaflotas puedes comprar barato en masa y vender donde paguen más, sin prisa.</li></ul>' +
     '<h3>Rangos de comerciante</h3><p>Pedlar → Mostly Penniless → Dealer → Merchant → Broker → Entrepreneur → Tycoon → <b>Elite</b>. Cuenta el beneficio total acumulado comerciando.</p></div>';
-  html += collapsible("comercio", "Comercio", "", false, null, comInner, "green white-title");
+  html += collapsible("comercio", "Comercio", "", false, null, comInner, "white");
 
   contentEl.innerHTML = html;
 }
