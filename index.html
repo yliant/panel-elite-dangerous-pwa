@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v83</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v84</footer>
 </main>
 
 <script>
@@ -1086,6 +1086,7 @@ function mercadosHtml(data) {
       '<p>Precio: <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b></p>' +
       '<p class="dim">Suministro: ' + nf0.format(r.stock) + ' t</p></div>';
   }).join("") + '</div>';
+  inner = '<p class="sec-empty">Búsqueda hasta 100 al</p>' + inner;
   return collapsible("mercados", "Mercados de tritio cercanos",
     state.mercados ? state.mercados.length + " a 100 al" : "…", false, null, inner, "gold center-count");
 }
