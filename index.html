@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v81</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v82</footer>
 </main>
 
 <script>
@@ -522,7 +522,7 @@ var SERVICE_FILTERS = [
 var state = {
   selected: null, data: null, loading: false, error: false,
   serviceFilter: null, openSections: {}, openBodies: {}, recents: [], nearby: null, nearbyFor: null, route: null,
-  tritium: null, tritiumFor: null, tritiumError: false
+  tritium: null, tritiumFor: null, tritiumError: false, mercados: null, mercadosFor: null, mercadosError: false
 };
 var inputEl = document.getElementById("sistema");
 var sugEl = document.getElementById("suggestions");
@@ -1041,6 +1041,46 @@ function fetchTritium(name) {
       state.tritiumError = true; render();
     });
 }
+
+/* Mercados cercanos con tritio: los 5 más cercanos, con precio */
+function fetchMercados(name) {
+  if (state.mercadosFor === name) return;
+  state.mercadosFor = name; state.mercados = null; state.mercadosError = false;
+  var url = "https://api.ardent-insight.com/v2/system/name/" + encodeURIComponent(name) +
+    "/commodity/name/tritium/nearby/exports?maxDistance=100&maxDaysAgo=7";
+  fetch(url, { headers: { accept: "application/json" } })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (rows) {
+      if (state.mercadosFor !== name) return;
+      var list = (Array.isArray(rows) ? rows : []).filter(function (r) { return r.stock > 0 && r.buyPrice > 0; });
+      list.forEach(function (r) {
+        if (state.data && state.data.coords && r.systemX !== null && r.systemX !== undefined) {
+          var dx = r.systemX - state.data.coords.x, dy = r.systemY - state.data.coords.y, dz = r.systemZ - state.data.coords.z;
+          r._dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        } else r._dist = r.distance;
+      });
+      state.mercados = list.sort(function (a, b) { return a._dist - b._dist; }).slice(0, 5);
+      render();
+    })
+    .catch(function () { if (state.mercadosFor === name) { state.mercadosError = true; render(); } });
+}
+function mercadosHtml(data) {
+  fetchMercados(data.name);
+  var inner;
+  if (state.mercadosError) inner = '<p class="sec-empty">La página de consulta está caída.</p>';
+  else if (!state.mercados) inner = '<p class="sec-empty">Consultando mercados…</p>';
+  else if (!state.mercados.length) inner = '<p class="sec-empty">Sin tritio a la venta en 100 al con datos de la última semana.</p>';
+  else inner = '<div class="cards">' + state.mercados.map(function (r) {
+    return '<div class="card hud-sm"><p><b style="color:#35c4e8">' + esc(r.stationName) + '</b></p>' +
+      '<p>Sistema: <span style="color:#3ddc84">' + esc(r.systemName) + '</span></p>' +
+      '<p>Distancia: ' + fmt(r._dist, 1) + ' al</p>' +
+      '<p>Precio: <b style="color:#35c4e8">' + nf0.format(r.buyPrice) + ' Cr/t</b></p>' +
+      '<p class="dim">Suministro: ' + nf0.format(r.stock) + ' t</p></div>';
+  }).join("") + '</div>';
+  return collapsible("mercados", "Mercados de tritio cercanos",
+    state.mercados ? state.mercados.length + " a 100 al" : "…", false, null, inner, "gold center-count");
+}
+
 function tritiumHtml(data) {
   fetchTritium(data.name);
   var inner;
@@ -1234,6 +1274,7 @@ function render() {
   html += stationSection("puertos", "Puertos planetarios", data.planetaryPorts,
     state.serviceFilter ? "Ningún puerto planetario con ese servicio." : "Sin puertos planetarios en este sistema.");
 
+  html += mercadosHtml(data);
   html += nearbyHtml(data);
   html += routeHtml(data);
 
