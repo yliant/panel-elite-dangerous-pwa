@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v100</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v101</footer>
 </main>
 
 <script>
@@ -1420,6 +1420,13 @@ function render() {
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
   html += collapsible("mineria", "Minería", "", false, null, minInner, "white");
+
+  /* Materiales: lista fija material -> planeta, tras Minería */
+  var matInner = '<div class="exo">' +
+    '<table><tr><th>Material</th><th>PLANETA</th></tr>' +
+    '<tr><td>Polonio (esquirlas cristalinas)</td><td>HIP 36601 C 1 A</td></tr></table>' +
+    '</div>';
+  html += collapsible("materiales", "MATERIALES", "", false, null, matInner, "white");
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
