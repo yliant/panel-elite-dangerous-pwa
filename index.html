@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v104</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v105</footer>
 </main>
 
 <script>
@@ -1411,10 +1411,8 @@ function render() {
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
     '<li>Los puntos calientes solapados del mismo mineral aumentan el porcentaje por asteroide.</li>' +
     '<li>Para materiales de ingenieros, mina en superficie planetaria con el SRV en sitios geológicos o biológicos.</li></ul></div>';
-  html += collapsible("mineria", "Minería", "", false, null, minInner, "white");
-
-  /* Materiales: lista fija material -> planeta, tras Minería */
   var matInner = '<div class="exo">' +
+    '<p><span style="color:#ff7100">- 0</span> = minar en el anillo</p>' +
     '<table><tr><th>Material</th><th>PLANETA</th></tr>' +
     '<tr><td>Polonio (esquirlas cristalinas)</td><td>HIP 36601 C 1 A</td></tr>' +
     '<tr><td>Rutenio (esquirlas cristalinas)</td><td>HIP 36601 C 1 D</td></tr>' +
@@ -1437,7 +1435,11 @@ function render() {
     '<tr><td>Grandiderita</td><td>HIP 16572 B 8 <span style="color:#ff7100">- 0</span></td></tr>' +
     '<tr><td>Tritio (combustible de portaflotas)</td><td>HIP 16572 B 8 <span style="color:#ff7100">- 0</span></td></tr>' +
     '</table></div>';
-  html += collapsible("materiales", "MATERIALES", "", false, null, matInner, "white");
+  minInner += collapsible("materiales", "MATERIALES", "", false, null, matInner, "white");
+  html += collapsible("mineria", "Minería", "", false, null, minInner, "white");
+
+  /* Materiales: lista fija material -> planeta, tras Minería */
+
 
   /* Comercio: guía fija, tras Minería */
   var comInner = '<div class="exo cyan">' +
