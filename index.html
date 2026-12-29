@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v102</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v103</footer>
 </main>
 
 <script>
@@ -1416,17 +1416,27 @@ function render() {
   /* Materiales: lista fija material -> planeta, tras Minería */
   var matInner = '<div class="exo">' +
     '<table><tr><th>Material</th><th>PLANETA</th></tr>' +
-    '<tr><td>Polonio (esquirlas cristalinas)</td><td>HIP 36601 C 1 A</td></tr></table>' +
-    '<h3>Qué minar y dónde</h3><table><tr><th>Mineral</th><th>Tipo</th><th>Anillo</th></tr>' +
-    '<tr><td>Platino</td><td>Láser</td><td>Metálico</td></tr>' +
-    '<tr><td>Painita</td><td>Láser / núcleo</td><td>Metálico</td></tr>' +
-    '<tr><td>Osmio</td><td>Láser</td><td>Metálico</td></tr>' +
-    '<tr><td>Ópalos del vacío</td><td>Núcleo</td><td>Helado</td></tr>' +
-    '<tr><td>Diamantes de baja temperatura</td><td>Núcleo / láser</td><td>Helado</td></tr>' +
-    '<tr><td>Musgravita · Monazita · Alejandrita · Benitoíta · Serendibita · Rodplumsita · Grandiderita</td><td>Núcleo</td><td>Rocoso</td></tr>' +
-    '<tr><td>Tritio (combustible de portaflotas)</td><td>Láser / subterránea / núcleo</td><td>Helado</td></tr></table>' +
-    '<p>Los precios cambian cada día: antes de vender, compara estaciones en Inara. Suelen pagar mejor las economías de alta tecnología e industriales en auge, y el precio cae si llevas mucha cantidad del mismo mineral.</p>' +
-    '</div>';
+    '<tr><td>Polonio (esquirlas cristalinas)</td><td>HIP 36601 C 1 A</td></tr>' +
+    '<tr><td>Rutenio (esquirlas cristalinas)</td><td>HIP 36601 C 1 D</td></tr>' +
+    '<tr><td>Telurio (esquirlas cristalinas)</td><td>HIP 36601 C 3 B</td></tr>' +
+    '<tr><td>Tecnecio (esquirlas cristalinas)</td><td>HIP 36601 C 5 A</td></tr>' +
+    '<tr><td>Itrio (esquirlas cristalinas)</td><td>Outotz LS-K D8-3 B 5 A</td></tr>' +
+    '<tr><td>Antimonio (esquirlas cristalinas)</td><td>Outotz LS-K D8-3 B 5 C</td></tr>' +
+    '<tr><td>Selenio (árboles cerebrales)</td><td>HR 3230 3 A A</td></tr>' +
+    '<tr><td>Platino</td><td>Omicron Capricorni B B 1 - 0</td></tr>' +
+    '<tr><td>Painita</td><td>HIP 21991 1 - 0</td></tr>' +
+    '<tr><td>Osmio</td><td>Omicron Capricorni B B 1 - 0</td></tr>' +
+    '<tr><td>Ópalos del vacío</td><td>HIP 16572 B 8 - 0</td></tr>' +
+    '<tr><td>Diamantes de baja temperatura</td><td>Borann A 2 - 0</td></tr>' +
+    '<tr><td>Musgravita</td><td>Blaa Hypai OZ-O d6-9 ABC 2 - 0</td></tr>' +
+    '<tr><td>Monazita</td><td>Omicron Capricorni B B 1 - 0</td></tr>' +
+    '<tr><td>Alejandrita</td><td>HIP 16572 B 8 - 0</td></tr>' +
+    '<tr><td>Benitoíta</td><td>Blaa Hypai OZ-O d6-9 ABC 2 - 0</td></tr>' +
+    '<tr><td>Serendibita</td><td>Omicron Capricorni B B 1 - 0</td></tr>' +
+    '<tr><td>Rodplumsita</td><td>Omicron Capricorni B B 1 - 0</td></tr>' +
+    '<tr><td>Grandiderita</td><td>HIP 16572 B 8 - 0</td></tr>' +
+    '<tr><td>Tritio (combustible de portaflotas)</td><td>HIP 16572 B 8 - 0</td></tr>' +
+    '</table></div>';
   html += collapsible("materiales", "MATERIALES", "", false, null, matInner, "white");
 
   /* Comercio: guía fija, tras Minería */
