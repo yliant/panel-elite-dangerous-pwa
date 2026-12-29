@@ -1,6 +1,6 @@
 /* Panel de Elite Dangerous (PWA): guarda la app para abrirla sin conexión.
    Los datos de EDSM siempre se piden en vivo a la red. */
-var CACHE = "panel-ed-v106";
+var CACHE = "panel-ed-v107";
 var ARCHIVOS = [
   "./",
   "./index.html",
