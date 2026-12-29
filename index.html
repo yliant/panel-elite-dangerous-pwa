@@ -231,7 +231,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v101</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v102</footer>
 </main>
 
 <script>
@@ -1405,15 +1405,7 @@ function render() {
     '<li><b>Núcleo:</b> con el analizador de pulso busca asteroides brillantes con forma de palomita (hielo) o patata (roca) y grietas visibles. Coloca cargas sísmicas en las grietas hasta la zona azul óptima y detona desde lejos; luego bláster de abrasión en los depósitos que queden.</li>' +
     '<li><b>Subterránea:</b> misil al depósito, mantén el marcador en la zona azul del minijuego y suelta en el momento justo.</li>' +
     '<li>Descarta en la refinería los minerales baratos para no llenar la bodega de morralla.</li></ul>' +
-    '<h3>Qué minar y dónde</h3><table><tr><th>Mineral</th><th>Tipo</th><th>Anillo</th></tr>' +
-    '<tr><td>Platino</td><td>Láser</td><td>Metálico</td></tr>' +
-    '<tr><td>Painita</td><td>Láser / núcleo</td><td>Metálico</td></tr>' +
-    '<tr><td>Osmio</td><td>Láser</td><td>Metálico</td></tr>' +
-    '<tr><td>Ópalos del vacío</td><td>Núcleo</td><td>Helado</td></tr>' +
-    '<tr><td>Diamantes de baja temperatura</td><td>Núcleo / láser</td><td>Helado</td></tr>' +
-    '<tr><td>Musgravita · Monazita · Alejandrita · Benitoíta · Serendibita · Rodplumsita · Grandiderita</td><td>Núcleo</td><td>Rocoso</td></tr>' +
-    '<tr><td>Tritio (combustible de portaflotas)</td><td>Láser / subterránea / núcleo</td><td>Helado</td></tr></table>' +
-    '<p>Los precios cambian cada día: antes de vender, compara estaciones en Inara. Suelen pagar mejor las economías de alta tecnología e industriales en auge, y el precio cae si llevas mucha cantidad del mismo mineral.</p>' +
+    '' +
     '<h3>Consejos</h3><ul>' +
     '<li>Anillos <b>prístinos</b> rinden más que los agotados; busca sistemas con reservas prístinas.</li>' +
     '<li>Al entrar en el anillo pueden aparecer piratas: si no llevas carga valiosa, te escanean y se van. Mina primero, discute después.</li>' +
@@ -1425,6 +1417,15 @@ function render() {
   var matInner = '<div class="exo">' +
     '<table><tr><th>Material</th><th>PLANETA</th></tr>' +
     '<tr><td>Polonio (esquirlas cristalinas)</td><td>HIP 36601 C 1 A</td></tr></table>' +
+    '<h3>Qué minar y dónde</h3><table><tr><th>Mineral</th><th>Tipo</th><th>Anillo</th></tr>' +
+    '<tr><td>Platino</td><td>Láser</td><td>Metálico</td></tr>' +
+    '<tr><td>Painita</td><td>Láser / núcleo</td><td>Metálico</td></tr>' +
+    '<tr><td>Osmio</td><td>Láser</td><td>Metálico</td></tr>' +
+    '<tr><td>Ópalos del vacío</td><td>Núcleo</td><td>Helado</td></tr>' +
+    '<tr><td>Diamantes de baja temperatura</td><td>Núcleo / láser</td><td>Helado</td></tr>' +
+    '<tr><td>Musgravita · Monazita · Alejandrita · Benitoíta · Serendibita · Rodplumsita · Grandiderita</td><td>Núcleo</td><td>Rocoso</td></tr>' +
+    '<tr><td>Tritio (combustible de portaflotas)</td><td>Láser / subterránea / núcleo</td><td>Helado</td></tr></table>' +
+    '<p>Los precios cambian cada día: antes de vender, compara estaciones en Inara. Suelen pagar mejor las economías de alta tecnología e industriales en auge, y el precio cae si llevas mucha cantidad del mismo mineral.</p>' +
     '</div>';
   html += collapsible("materiales", "MATERIALES", "", false, null, matInner, "white");
 
