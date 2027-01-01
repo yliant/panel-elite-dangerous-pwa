@@ -232,7 +232,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v109</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v110</footer>
 </main>
 
 <script>
@@ -1369,7 +1369,6 @@ function render() {
         planets.filter(function (b) { return b.rings.length > 0; }).length + " con anillos"
       ].join(" · ") + " · toca un planeta para ver todas sus características</p>" + bodyCards(planets);
   html += collapsible("planetas", "Planetas", String(planets.length), false, null, planetsInner);
-  html += tritMinHtml(data);
 
   html += stationSection("orbitales", "Estaciones orbitales", data.orbitalStations,
     state.serviceFilter ? "Ninguna estación orbital con ese servicio." : "Sin estaciones orbitales en este sistema.");
@@ -1378,6 +1377,7 @@ function render() {
   html += stationSection("puertos", "Puertos planetarios", data.planetaryPorts,
     state.serviceFilter ? "Ningún puerto planetario con ese servicio." : "Sin puertos planetarios en este sistema.");
 
+  html += tritMinHtml(data);
   html += mercadosHtml(data);
   html += nearbyHtml(data);
   html += routeHtml(data);
