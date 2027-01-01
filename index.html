@@ -232,7 +232,7 @@
 
   <div id="content"></div>
 
-  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v108</footer>
+  <footer>Datos en vivo de <a href="https://www.edsm.net" target="_blank" rel="noreferrer">EDSM</a> · Elite Dangerous es una marca de Frontier Developments.<br>App creada por Yliant Boulanne Varassona · v109</footer>
 </main>
 
 <script>
@@ -523,7 +523,8 @@ var SERVICE_FILTERS = [
 var state = {
   selected: null, data: null, loading: false, error: false,
   serviceFilter: null, openSections: {}, openBodies: {}, recents: [], nearby: null, nearbyFor: null, route: null,
-  tritium: null, tritiumFor: null, tritiumError: false, mercados: null, mercadosFor: null, mercadosError: false, mercadosLoading: false
+  tritium: null, tritiumFor: null, tritiumError: false, mercados: null, mercadosFor: null, mercadosError: false, mercadosLoading: false,
+  tritMin: null, tritMinFor: null, tritMinError: false, tritMinLoading: false
 };
 var inputEl = document.getElementById("sistema");
 var sugEl = document.getElementById("suggestions");
@@ -1119,6 +1120,70 @@ function mercadosHtml(data) {
     "", false, null, inner, "green center-count");
 }
 
+/* Asteroides cercanos para minar tritio: sistemas con anillos de hielo hasta 150 al */
+function fetchTritMin(name) {
+  if (state.tritMinFor === name) return;
+  state.tritMinFor = name; state.tritMin = null; state.tritMinError = false; state.tritMinLoading = true;
+  (async function () {
+    try {
+      var sph = await (await fetch("https://www.edsm.net/api-v1/cube-systems?systemName=" +
+        encodeURIComponent(name) + "&size=200")).json();
+      var all = (Array.isArray(sph) ? sph : []).filter(function (x) { return x.distance <= 150; })
+        .sort(function (a, b) { return a.distance - b.distance; });
+      var systems = all;
+      if (all.length > 60) {
+        systems = all.slice(0, 30);
+        var rest = all.slice(30);
+        for (var k = 0; k < 30; k++) systems.push(rest[Math.floor(k * rest.length / 30)]);
+      }
+      var found = [];
+      for (var b = 0; b < systems.length; b += 5) {
+        if (state.tritMinFor !== name) return;
+        var batch = systems.slice(b, b + 5);
+        var results = await Promise.all(batch.map(async function (sys) {
+          var bd = await fetch("https://www.edsm.net/api-system-v1/bodies?systemName=" +
+            encodeURIComponent(sys.name)).then(function (r) { return r.json(); }).catch(function () { return null; });
+          var out = [];
+          ((bd && bd.bodies) || []).forEach(function (body) {
+            var anillos = (body.rings || []).concat(body.belts || []);
+            var hielo = anillos.some(function (r) { return /icy/i.test(r.type || ""); });
+            if (hielo) {
+              var corto = body.name || "";
+              if (corto.indexOf(sys.name + " ") === 0) corto = corto.slice(sys.name.length + 1);
+              out.push({ systemName: sys.name, bodyName: corto || (body.name || ""), _dist: sys.distance });
+            }
+          });
+          return out;
+        }));
+        results.forEach(function (r) { found = found.concat(r); });
+        if (state.tritMinFor !== name) return;
+        state.tritMin = found.slice().sort(function (a, b2) { return a._dist - b2._dist; }).slice(0, 10);
+        render();
+      }
+      if (state.tritMinFor !== name) return;
+      state.tritMinLoading = false;
+      render();
+    } catch (e) { if (state.tritMinFor === name) { state.tritMinError = true; state.tritMinLoading = false; render(); } }
+  })();
+}
+function tritMinHtml(data) {
+  fetchTritMin(data.name);
+  var inner;
+  if (state.tritMinError) inner = '<p class="sec-empty">La página de consulta está caída.</p>';
+  else if (!state.tritMin || (!state.tritMin.length && state.tritMinLoading)) inner = '<p class="sec-empty">Consultando anillos…</p>';
+  else if (!state.tritMin.length) inner = '<p class="sec-empty">Sin anillos de hielo para minar tritio en 150 al.</p>';
+  else inner = '<div class="cards">' + state.tritMin.map(function (r) {
+    return '<div class="card hud-sm"><p>Sistema: <span style="color:#3ddc84">' + esc(r.systemName) + '</span></p>' +
+      '<p>Planeta: <b style="color:#35c4e8">' + esc(r.bodyName) + '</b></p>' +
+      '<p>Distancia: ' + fmt(r._dist, 1) + ' al</p></div>';
+  }).join("") + '</div>';
+  inner = '<p class="sec-empty">Búsqueda hasta 150 al desde ' + esc(data.name) + '</p>' + inner;
+  if (state.tritMinLoading && state.tritMin && state.tritMin.length)
+    inner += '<p class="sec-empty">Buscando más anillos…</p>';
+  return collapsible("tritmin", "Asteroides cercanos para minar tritio",
+    "", false, null, inner, "green center-count");
+}
+
 function tritiumHtml(data) {
   fetchTritium(data.name);
   var inner;
@@ -1304,6 +1369,7 @@ function render() {
         planets.filter(function (b) { return b.rings.length > 0; }).length + " con anillos"
       ].join(" · ") + " · toca un planeta para ver todas sus características</p>" + bodyCards(planets);
   html += collapsible("planetas", "Planetas", String(planets.length), false, null, planetsInner);
+  html += tritMinHtml(data);
 
   html += stationSection("orbitales", "Estaciones orbitales", data.orbitalStations,
     state.serviceFilter ? "Ninguna estación orbital con ese servicio." : "Sin estaciones orbitales en este sistema.");
